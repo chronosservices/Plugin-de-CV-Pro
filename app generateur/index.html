@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Chronos Services — Créez, importez et téléchargez un CV professionnel prêt à convaincre au format PDF, Word ou PowerPoint.">
+<meta name="theme-color" content="#094102">
+<title>Chronos Services — Créateur de CV</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@300,400,500,700,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Palette officielle — Guide de marque Chronos Services */
+  --green:#094102;
+  --green-900:#062c01;
+  --green-800:#0d5404;
+  --green-700:#16680a;
+  --green-tint-60:#6b8d67;
+  --green-tint-40:#9cb39a;
+  --green-tint-20:#ced9cd;
+  --green-soft:#e8f0e7;
+  --green-wash:#f2f6f1;
+
+  --orange:#FF5700;
+  --orange-hover:#e24d00;
+  --orange-soft:#fff0e8;
+  --orange-border:#ffc9ad;
+
+  --cream:#F4F1E8;
+  --cream-deep:#e9e4d5;
+  --surface:#FFFFFF;
+  --surface-alt:#faf8f3;
+
+  /* Neutres harmonisés */
+  --ink:#122010;
+  --ink-soft:#344332;
+  --mut:#5d6b5b;
+  --line:#e2ddd0;
+  --line-strong:#cdc6b3;
+
+  /* Repères formats modèles CV */
+  --word-fg:#0369a1;
+  --word-bg:#e8f4fb;
+  --word-bd:#b8def3;
+  --ppt-fg:#3c4d2d;
+  --ppt-bg:#edf1e8;
+  --ppt-bd:#cad5bf;
+
+  /* États */
+  --ok:#146c2e;
+  --ok-bg:#eaf6ee;
+  --ok-bd:#b7e0c3;
+  --warn:#9a5700;
+  --warn-bg:#fff7e8;
+  --warn-bd:#f0d29c;
+  --err:#b42318;
+  --err-bg:#fef1ef;
+  --err-bd:#f5c0ba;
+
+  /* Rayons & ombres inspirés des maquettes */
+  --r-xs:8px;
+  --r-sm:12px;
+  --r-md:16px;
+  --r-lg:22px;
+  --r-xl:28px;
+  --r-pill:999px;
+
+  --sh-xs:0 1px 2px rgba(9,65,2,.04);
+  --sh-sm:0 2px 10px rgba(9,65,2,.05),0 1px 2px rgba(9,65,2,.03);
+  --sh-md:0 8px 24px rgba(9,65,2,.07),0 2px 6px rgba(9,65,2,.04);
+  --sh-lg:0 20px 50px rgba(9,65,2,.16),0 4px 14px rgba(9,65,2,.06);
+  --sh-dock:0 14px 36px rgba(9,65,2,.32),0 3px 10px rgba(0,0,0,.14);
+
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:'Cabinet Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font:15px/1.5 var(--font);
+  color:var(--ink);
+  background:var(--cream);
+  padding-bottom:calc(126px + env(safe-area-inset-bottom,0px));
+  overflow-x:hidden;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--orange);
+  outline-offset:2px;
+}
+
+/* =========================================================
+   En-tête mobile & tablette (logo couleur sur fond clair)
+   ========================================================= */
+header.app-hdr{
+  position:sticky;top:0;z-index:25;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:10px 14px;
+  display:flex;flex-wrap:wrap;gap:10px;
+  align-items:center;justify-content:space-between;
+}
+.hdr-left{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-logo-hdr{
+  display:inline-flex;align-items:center;
+  border:0;background:none;padding:2px 4px;border-radius:10px;
+  flex-shrink:0;text-decoration:none;
+}
+.brand-logo-hdr img{
+  height:36px;width:auto;
+  max-width:min(168px,46vw);
+  object-fit:contain;
+}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.menu-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--green);
+  border-radius:var(--r-pill);
+  height:40px;padding:0 12px;
+  font-size:13.5px;font-weight:700;
+  box-shadow:var(--sh-xs);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease);
+  white-space:nowrap;
+}
+.menu-btn:hover{background:var(--green-wash);border-color:var(--green-tint-40)}
+.menu-btn:active{transform:scale(.96)}
+.menu-btn svg{width:18px;height:18px;flex-shrink:0}
+.menu-btn .menu-txt{display:none}
+@media(min-width:520px){
+  .menu-btn .menu-txt{display:inline}
+  .menu-btn{padding:0 15px}
+}
+@media(max-width:400px){
+  .menu-btn{width:40px;padding:0}
+  .brand-logo-hdr img{height:31px;max-width:136px}
+}
+
+.hdr-pct{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:700;
+  color:var(--green);
+  background:var(--green-soft);
+  border:1px solid var(--green-tint-20);
+  padding:5px 11px;border-radius:var(--r-pill);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.hdr-pct::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--orange);flex-shrink:0;
+}
+
+/* Segmented control Remplir / Aperçu (masqué sur mobile car remplacé par le dock flottant, visible tablette si besoin) */
+.tabs{display:none}
+
+/* =========================================================
+   Barre latérale Vert Chronos (#094102) + motif pétale subtil
+   ========================================================= */
+.backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(6,44,1,.48);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  z-index:35;
+}
+body.nav-open .backdrop{display:block;animation:fadeIn .2s var(--ease)}
+
+aside#sidebar{
+  position:fixed;top:0;left:0;bottom:0;
+  width:286px;max-width:86vw;
+  background:var(--green);
+  color:#fff;z-index:40;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:22px 18px 20px;
+  transform:translateX(-100%);
+  transition:transform .28s var(--ease);
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;
+}
+body.nav-open aside#sidebar{
+  transform:translateX(0);
+  box-shadow:14px 0 42px rgba(6,44,1,.35);
+}
+
+/* Motif pétale discret en arrière-plan du bas de la sidebar (Guide de marque p.9) */
+aside#sidebar::after{
+  content:"";
+  position:absolute;right:-20px;bottom:-18px;width:190px;height:150px;
+  pointer-events:none;opacity:.09;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M4 4h11a13 13 0 0 1 13 13v11H17A13 13 0 0 1 4 15Z' fill='%23FFFFFF'/%3E%3Cpath d='M60 4v11a13 13 0 0 1-13 13H36V17A13 13 0 0 1 49 4Z' fill='%23FF5700'/%3E%3Cpath d='M4 60V49a13 13 0 0 1 13-13h11v11A13 13 0 0 1 15 60Z' fill='%23FF5700'/%3E%3Cpath d='M60 60H49a13 13 0 0 1-13-13V36h11a13 13 0 0 1 13 13Z' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse at 95% 95%,#000 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse at 95% 95%,#000 30%,transparent 75%);
+}
+aside#sidebar > *{position:relative;z-index:1}
+
+.sb-close-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:22px;padding:6px 4px 18px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.sb-logo-btn{
+  border:0;background:none;padding:4px 2px;border-radius:10px;
+  display:inline-flex;align-items:center;
+}
+.sb-logo-btn img{
+  width:176px;height:auto;max-width:100%;object-fit:contain;
+}
+.sb-close{
+  border:0;background:rgba(255,255,255,.12);color:#fff;
+  width:34px;height:34px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:20px;line-height:1;flex-shrink:0;
+  transition:background .15s var(--ease);
+}
+.sb-close:hover{background:rgba(255,255,255,.22)}
+
+/* Stepper vertical */
+.stepper{position:relative;display:flex;flex-direction:column}
+.st-group{position:relative;padding-left:42px;padding-bottom:20px}
+.st-group:last-child{padding-bottom:8px}
+.st-line{position:absolute;left:13px;top:30px;bottom:0;width:2px;background:transparent;border-radius:2px}
+.st-line.solid{background:rgba(255,255,255,.45)}
+.st-line.dashed{border-left:2px dashed rgba(255,255,255,.26);width:0;left:13px}
+.st-badge{
+  position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;z-index:1;
+  border:2px solid rgba(255,255,255,.5);
+  background:var(--green);color:#fff;
+  transition:all .2s var(--ease);
+}
+.st-badge.done{
+  background:var(--cream);border-color:var(--cream);color:var(--green);
+}
+.st-badge.active{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 0 0 5px rgba(255,87,0,.25);
+}
+.st-head{
+  display:block;width:100%;text-align:left;background:none;border:0;color:#fff;
+  font-size:15.5px;font-weight:700;line-height:1.3;padding:3px 0;
+  letter-spacing:-.01em;
+  transition:color .15s var(--ease);
+}
+.st-head:hover{color:#ffd2ba}
+.st-sub{font-size:12.5px;color:rgba(244,241,232,.78);margin-top:4px;line-height:1.4}
+.st-sub strong{display:block;color:var(--cream);font-size:12.5px;font-weight:700;margin-bottom:2px}
+
+.st-children{margin:10px 0 2px;display:flex;flex-direction:column;gap:3px}
+.st-child{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;text-align:left;background:none;border:0;
+  color:rgba(244,241,232,.84);
+  font-size:14px;font-weight:500;
+  padding:7px 10px;border-radius:12px;
+  transition:background .15s var(--ease),color .15s var(--ease);
+}
+.st-child:hover{background:rgba(255,255,255,.09);color:#fff}
+.st-child.on{
+  background:rgba(255,255,255,.14);
+  color:#fff;font-weight:700;
+}
+.st-child.on::before{
+  content:"";position:absolute;left:-32px;top:50%;transform:translateY(-50%);
+  width:8px;height:8px;border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 0 0 3px var(--green),0 0 0 5px rgba(255,87,0,.4);
+}
+.st-child .dot-ok{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(244,241,232,.18);color:var(--cream);
+  font-size:10.5px;font-weight:800;flex-shrink:0;
+}
+.st-child .ia-tag{
+  font-size:10px;font-weight:800;padding:2px 7px;border-radius:var(--r-pill);
+  background:rgba(255,87,0,.92);color:#fff;
+  letter-spacing:.03em;flex-shrink:0;
+}
+
+/* Progression bas de sidebar */
+.sb-prog{
+  margin-top:20px;padding:14px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r-md);
+}
+.sb-prog-top{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12.5px;font-weight:700;margin-bottom:9px;gap:8px;color:var(--cream);
+}
+#progPct{font-size:14px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.sb-prog-bar{height:8px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);overflow:hidden}
+.sb-prog-fill{
+  height:100%;
+  background:var(--orange);
+  border-radius:var(--r-pill);
+  transition:width .35s var(--ease);
+  min-width:0;
+}
+.sb-meta{
+  margin-top:10px;font-size:11.5px;color:rgba(244,241,232,.66);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+
+/* =========================================================
+   Contenu principal & cartes
+   ========================================================= */
+.workspace{min-width:0;display:flex;flex-direction:column;min-height:100vh}
+main{
+  width:100%;max-width:1240px;margin:0 auto;
+  padding:16px 14px 20px;
+  display:grid;gap:20px;
+  grid-template-columns:minmax(0,1fr);
+}
+body[data-v=form] #view,body[data-v=view] #form{display:none}
+
+/* En-tête de section inspiré des deux maquettes */
+.step-header{margin-bottom:14px}
+.step-top-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.step-kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--green);
+}
+.step-kicker::before{
+  content:"";width:18px;height:3px;border-radius:2px;background:var(--orange);
+}
+.step-count-pill{
+  font-size:12px;font-weight:700;color:var(--mut);
+  background:var(--surface);border:1px solid var(--line);
+  padding:3px 10px;border-radius:var(--r-pill);
+  font-variant-numeric:tabular-nums;
+}
+.step-title{
+  font-size:clamp(22px,3.2vw,28px);font-weight:800;
+  color:var(--green);margin-top:6px;
+  letter-spacing:-.025em;line-height:1.15;
+}
+.step-desc{
+  font-size:13.5px;color:var(--ink-soft);margin-top:10px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-left:3px solid var(--orange);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:9px 13px;line-height:1.45;
+}
+.step-desc:empty{display:none}
+
+/* Barre horizontale d'étapes cliquables (inspirée capture 1) */
+.h-steps{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:4px;overflow-x:auto;scrollbar-width:none;
+  padding:12px 10px 10px;margin-bottom:14px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--sh-xs);
+}
+.h-steps::-webkit-scrollbar{display:none}
+body[data-stage="1"] .h-steps,
+body[data-stage="3"] .h-steps{display:none}
+.h-step{
+  position:relative;flex:1 0 58px;min-width:58px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:none;border:0;padding:2px 2px;
+  color:var(--mut);text-align:center;
+  transition:color .15s var(--ease);
+}
+.h-step:not(:last-child)::after{
+  content:"";position:absolute;top:14px;left:calc(50% + 16px);right:calc(-50% + 16px);
+  height:2px;background:var(--cream-deep);border-radius:2px;z-index:0;
+}
+.h-step.done:not(:last-child)::after{background:var(--green-tint-40)}
+.h-dot{
+  position:relative;z-index:1;
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;
+  background:var(--cream);color:var(--mut);
+  border:1.5px solid var(--line-strong);
+  transition:all .2s var(--ease);
+}
+.h-step.done .h-dot{
+  background:var(--green);border-color:var(--green);color:#fff;
+}
+.h-step.on .h-dot{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 0 0 4px rgba(255,87,0,.18);
+}
+.h-step:hover .h-dot{transform:translateY(-1px)}
+.h-lbl{
+  font-size:10.5px;font-weight:600;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px;
+}
+.h-step.on .h-lbl{color:var(--green);font-weight:800}
+.h-step.done .h-lbl{color:var(--green)}
+
+/* Carte principale de formulaire */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:20px;
+  box-shadow:var(--sh-sm);
+}
+@media(max-width:480px){
+  .card{padding:16px 14px;border-radius:20px}
+}
+
+/* =========================================================
+   Étape 1 : Galerie de modèles + bannière marque (p.14)
+   ========================================================= */
+.brand-banner{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+  gap:16px;align-items:center;
+  background:var(--green);color:#fff;
+  border-radius:var(--r-lg);
+  padding:26px 28px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--sh-md);
+}
+.brand-banner::after{
+  content:"";position:absolute;right:0;top:0;bottom:0;width:42%;
+  pointer-events:none;opacity:.92;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cpath d='M5 5h11a14 14 0 0 1 14 14v11H19A14 14 0 0 1 5 16Z' fill='%23F4F1E8' opacity='.95'/%3E%3Cpath d='M63 5v11a14 14 0 0 1-14 14H38V19A14 14 0 0 1 52 5Z' fill='%23FF5700'/%3E%3Cpath d='M5 63V52a14 14 0 0 1 14-14h11v11A14 14 0 0 1 16 63Z' fill='%23FF5700'/%3E%3Cpath d='M63 63H52a14 14 0 0 1-14-14V38h11a14 14 0 0 1 14 14Z' fill='%23F4F1E8' opacity='.95'/%3E%3C/svg%3E");
+  background-size:68px 68px;
+  mask-image:linear-gradient(to left,rgba(0,0,0,.92) 30%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.92) 30%,transparent 100%);
+}
+.brand-banner-copy{position:relative;z-index:1;max-width:480px}
+.brand-banner-copy h3{
+  font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.12;
+  letter-spacing:-.025em;color:#fff;
+}
+.brand-banner-copy p{
+  font-size:14.5px;font-weight:400;color:#F4F1E8;margin-top:9px;max-width:44ch;line-height:1.45;
+}
+@media(max-width:680px){
+  .brand-banner{grid-template-columns:1fr;padding:22px 20px}
+  .brand-banner::after{width:120px;opacity:.18}
+}
+
+.tpl-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.tpl-chip{
+  border:1px solid var(--line);
+  background:var(--surface);color:var(--ink-soft);
+  border-radius:var(--r-pill);
+  padding:8px 16px;font-size:13.5px;font-weight:700;
+  transition:all .16s var(--ease);
+  box-shadow:var(--sh-xs);
+}
+.tpl-chip:hover{border-color:var(--green-tint-40);color:var(--green)}
+.tpl-chip.on{background:var(--green);border-color:var(--green);color:#fff}
+
+.tpl-gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));
+  gap:22px;align-items:start;
+}
+.tpl-card{
+  display:flex;flex-direction:column;text-align:left;
+  background:var(--surface);
+  border:2px solid var(--line);
+  border-radius:var(--r-lg);
+  overflow:hidden;color:var(--ink);
+  transition:border-color .2s var(--ease),box-shadow .22s var(--ease),transform .22s var(--ease);
+  min-width:0;cursor:pointer;
+  box-shadow:var(--sh-sm);
+}
+.tpl-card:hover{
+  border-color:var(--green-tint-40);
+  box-shadow:var(--sh-md);
+  transform:translateY(-3px);
+}
+.tpl-card.on{
+  border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(9,65,2,.10),var(--sh-md);
+}
+
+.tpl-preview{
+  position:relative;
+  background:var(--cream);
+  padding:16px;
+  border-bottom:1px solid var(--line);
+}
+.tpl-preview svg{
+  display:block;width:100%;height:auto;background:#fff;
+  box-shadow:0 8px 24px rgba(9,65,2,.10);
+  border-radius:4px;
+}
+.tpl-badge-top{
+  display:inline-flex;align-items:center;
+  font-size:11px;font-weight:800;
+  padding:3px 10px;border-radius:var(--r-pill);
+  letter-spacing:.01em;flex-shrink:0;
+}
+.tpl-badge-top.w{color:var(--word-fg);background:var(--word-bg);border:1px solid var(--word-bd)}
+.tpl-badge-top.p{color:var(--ppt-fg);background:var(--ppt-bg);border:1px solid var(--ppt-bd)}
+.tpl-meta-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tpl-zoom{
+  position:absolute;bottom:24px;right:24px;
+  border:1px solid rgba(255,255,255,.8);
+  background:rgba(9,65,2,.88);
+  backdrop-filter:blur(6px);
+  color:#fff;border-radius:var(--r-pill);
+  padding:7px 13px;font-size:12px;font-weight:700;
+  box-shadow:0 4px 12px rgba(9,65,2,.24);
+  transition:background .15s var(--ease),transform .15s var(--ease);
+}
+.tpl-zoom:hover{background:var(--green-800);transform:scale(1.03)}
+
+.tpl-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.tpl-meta strong{display:block;font-size:16.5px;font-weight:800;color:var(--green);line-height:1.2}
+.tpl-meta span.tpl-desc{display:block;font-size:13px;color:var(--mut);margin-top:5px;line-height:1.4}
+.tpl-actions{display:flex;gap:8px;align-items:center}
+.tpl-actions .btn{flex:1;padding:11px 16px;font-size:14px;text-align:center}
+
+body[data-stage="1"] main{grid-template-columns:minmax(0,1fr) !important;max-width:1060px}
+body[data-stage="1"] #view{display:none !important}
+body[data-stage="1"] #form{display:block !important}
+body[data-stage="1"] #form > .card{background:transparent;border:0;padding:0;box-shadow:none}
+body[data-stage="1"] #form > .util-row{display:none}
+body[data-stage="1"] #stepNav{display:none !important}
+body[data-stage="1"] footer.desk-footer{display:none}
+body[data-stage="1"] .step-desc{display:none}
+
+/* =========================================================
+   Champs, grilles & boutons (style moderne pill + soft surface)
+   ========================================================= */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.lbl-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{
+  font-size:10px;font-weight:800;padding:2px 8px;border-radius:var(--r-pill);
+  text-transform:uppercase;letter-spacing:.03em;
+}
+.pill.w{background:var(--word-bg);color:var(--word-fg);border:1px solid var(--word-bd)}
+.pill.p{background:var(--ppt-bg);color:var(--ppt-fg);border:1px solid var(--ppt-bd)}
+.wide{grid-column:1/-1}
+
+input,textarea,select{
+  width:100%;margin-top:6px;
+  font:15px/1.45 var(--font);
+  color:var(--ink);
+  border:1.5px solid var(--line);
+  border-radius:var(--r-sm);
+  padding:11px 13px;
+  background:var(--surface-alt);
+  transition:border-color .16s var(--ease),background .16s var(--ease),box-shadow .16s var(--ease);
+}
+input::placeholder,textarea::placeholder{color:#8c988a}
+input:hover,textarea:hover,select:hover{border-color:var(--line-strong)}
+input:focus,textarea:focus,select:focus{
+  outline:none;background:#fff;
+  border-color:var(--green);
+  box-shadow:0 0 0 3.5px rgba(9,65,2,.10);
+}
+textarea{min-height:112px;resize:vertical}
+input[type="file"]{
+  padding:10px 12px;font-size:13.5px;background:#fff;
+  border-style:dashed;border-color:var(--green-tint-40);cursor:pointer;
+}
+select{
+  appearance:none;-webkit-appearance:none;
+  padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23094102' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+select:disabled{background-color:#efede6;color:#99a297;cursor:not-allowed;opacity:.75}
+
+/* Boutons pill ergonomiques */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid var(--line-strong);
+  background:var(--surface);color:var(--green);
+  border-radius:var(--r-pill);
+  padding:10px 20px;font:700 14.5px/1.2 var(--font);
+  transition:background .16s var(--ease),border-color .16s var(--ease),transform .14s var(--ease),box-shadow .16s var(--ease);
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--green-wash);border-color:var(--green-tint-40)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.p,.btn.accent{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 4px 14px rgba(255,87,0,.26);
+}
+.btn.p:hover:not(:disabled),.btn.accent:hover:not(:disabled){
+  background:var(--orange-hover);border-color:var(--orange-hover);
+  box-shadow:0 6px 18px rgba(255,87,0,.34);
+}
+.btn.o,.btn.navy,.btn.green{
+  background:var(--green);border-color:var(--green);color:#fff;
+  box-shadow:0 4px 14px rgba(9,65,2,.18);
+}
+.btn.o:hover:not(:disabled),.btn.navy:hover:not(:disabled),.btn.green:hover:not(:disabled){
+  background:var(--green-800);border-color:var(--green-800);
+}
+.btn.soft{
+  background:var(--cream);border-color:var(--line);color:var(--green);
+}
+.btn.soft:hover:not(:disabled){background:var(--cream-deep)}
+.btn.danger-ghost{
+  background:transparent;border-color:transparent;color:var(--err);
+  padding:8px 14px;font-size:13.5px;
+}
+.btn.danger-ghost:hover:not(:disabled){background:var(--err-bg)}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+
+.row{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap;align-items:center}
+.row.left{justify-content:flex-start}
+#stepNav{
+  margin-top:20px;padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.util-row{
+  display:flex;gap:8px;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;margin-top:12px;padding:0 4px;
+}
+.util-row .btn{
+  padding:8px 15px;font-size:13px;font-weight:600;
+  background:rgba(255,255,255,.65);border-color:var(--line);color:var(--mut);
+}
+.util-row .btn:hover{background:#fff;color:var(--green);border-color:var(--green-tint-40)}
+.link{border:0;background:none;color:var(--err);padding:6px 0 0;font-weight:700;font-size:13px}
+.link-blue{border:0;background:none;color:var(--green);font-weight:700;font-size:13px;padding:0;text-decoration:underline;text-underline-offset:2px}
+.link-blue:hover{color:var(--orange)}
+
+/* =========================================================
+   Finaliser
+   ========================================================= */
+.fin-list{list-style:none;display:grid;gap:8px;margin-bottom:16px}
+.fin-list li{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-radius:var(--r-md);
+  border:1px solid var(--line);background:var(--surface-alt);
+  font-size:14px;font-weight:600;
+}
+.fin-left{display:flex;align-items:center;gap:10px;min-width:0}
+.fin-dot{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;
+  background:var(--cream-deep);color:var(--mut);
+}
+.fin-dot.ok{background:var(--green);color:#fff}
+.fin-ok{color:var(--ok);font-weight:700;font-size:12.5px}
+.fin-miss{color:var(--mut);font-size:12.5px;font-weight:500}
+.fin-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.fin-dl{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
+  gap:10px;margin-top:14px;
+}
+.fin-dl .btn{padding:13px 18px;font-size:14.5px}
+
+/* =========================================================
+   Import IA
+   ========================================================= */
+.imp-box{display:grid;gap:14px}
+.imp-status{
+  font-size:13px;font-weight:500;padding:11px 14px;
+  border-radius:var(--r-sm);background:var(--surface-alt);
+  color:var(--ink-soft);border:1px solid var(--line);line-height:1.45;
+}
+.imp-status.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok)}
+.imp-status.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.imp-status.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err)}
+.imp-drop{
+  border:1.5px dashed var(--green-tint-40);
+  border-radius:var(--r-md);padding:16px;
+  background:var(--green-wash);
+}
+.imp-drop small{display:block;color:var(--mut);margin-top:8px;font-size:12.5px;line-height:1.4}
+.imp-result{
+  border:1px solid var(--ok-bd);background:var(--ok-bg);
+  border-radius:var(--r-md);padding:14px 16px;font-size:13.5px;
+}
+.imp-result ul{margin:8px 0 0 18px}
+.imp-result li{margin-bottom:3px}
+
+/* =========================================================
+   Coordonnées : tuile photo + prénom/nom
+   ========================================================= */
+.id-top{
+  display:grid;grid-template-columns:108px minmax(0,1fr);
+  gap:16px;align-items:start;margin-bottom:14px;
+}
+.photo-tile{
+  position:relative;width:108px;height:108px;border-radius:20px;
+  border:1.5px dashed var(--green-tint-40);background:var(--green-wash);
+  overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;
+  cursor:pointer;color:var(--green);font-size:12px;font-weight:700;text-align:center;
+  transition:border-color .16s var(--ease),background .16s var(--ease),transform .15s var(--ease);
+}
+.photo-tile:hover{border-color:var(--green);background:var(--green-soft);transform:translateY(-1px)}
+.photo-tile img{width:100%;height:100%;object-fit:cover;display:block;margin:0}
+.photo-tile input[type="file"]{display:none}
+.photo-acts{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.photo-acts button{border:0;background:none;font-size:12px;font-weight:700;padding:0;color:var(--green)}
+.photo-acts button.del{color:var(--err)}
+.id-fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.id-fields .span2{grid-column:1/-1}
+.poste-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:480px){
+  .id-top{grid-template-columns:86px minmax(0,1fr);gap:12px}
+  .photo-tile{width:86px;height:86px;border-radius:16px}
+  .id-fields{grid-template-columns:1fr}
+}
+
+/* Toggle */
+.toggle-wrap{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);user-select:none;
+}
+.toggle-wrap input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.toggle-track{
+  position:relative;width:38px;height:22px;background:#d6d0c0;
+  border-radius:var(--r-pill);transition:background .18s var(--ease);flex-shrink:0;
+}
+.toggle-track::after{
+  content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);
+  transition:transform .18s var(--ease);
+}
+.toggle-wrap input:checked + .toggle-track{background:var(--green)}
+.toggle-wrap input:checked + .toggle-track::after{transform:translateX(16px)}
+
+/* Onglets d'entrées (Expériences / Formations) */
+.entry-tabs-bar{
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1.5px solid var(--line);
+  margin:-4px 0 16px;padding-bottom:8px;
+}
+.entry-tabs-list{
+  display:flex;align-items:center;gap:6px;
+  overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;
+}
+.entry-tabs-list::-webkit-scrollbar{display:none}
+.entry-tab{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;
+  background:var(--cream);border:1px solid transparent;border-radius:var(--r-pill);
+  padding:7px 13px;font-size:13px;font-weight:700;color:var(--mut);
+  transition:all .15s var(--ease);
+}
+.entry-tab:hover{color:var(--green);background:var(--cream-deep)}
+.entry-tab.on{background:var(--green);color:#fff}
+.entry-tab .x-del{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;font-size:14px;line-height:1;
+  color:currentColor;opacity:.72;
+}
+.entry-tab .x-del:hover{opacity:1;background:rgba(255,255,255,.22)}
+.entry-tab:not(.on) .x-del:hover{background:var(--err-bg);color:var(--err)}
+.entry-tabs-tools{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.ico-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--green);
+  width:32px;height:32px;border-radius:50%;font-size:14px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:all .15s var(--ease);
+}
+.ico-btn:hover:not(:disabled){background:var(--green-wash);border-color:var(--green-tint-40)}
+.ico-btn:disabled{opacity:.35;cursor:not-allowed}
+.ico-btn.add{background:var(--green);border-color:var(--green);color:#fff}
+.ico-btn.add:hover:not(:disabled){background:var(--green-800)}
+
+/* Dates Mois / Année */
+.date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.date-pair{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:8px}
+@media(max-width:460px){.date-grid{grid-template-columns:1fr}}
+
+/* Éditeur de texte enrichi */
+.ed-wrap{
+  border:1.5px solid var(--line);border-radius:var(--r-md);
+  background:var(--surface-alt);overflow:hidden;margin-top:6px;
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease);
+}
+.ed-wrap:focus-within{
+  background:#fff;border-color:var(--green);
+  box-shadow:0 0 0 3.5px rgba(9,65,2,.10);
+}
+.ed-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  background:var(--cream);border-bottom:1px solid var(--line);padding:7px 9px;
+}
+.ed-tools{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.ed-btn{
+  border:1px solid transparent;background:none;color:var(--green);border-radius:var(--r-pill);
+  min-width:29px;height:29px;padding:0 8px;font-size:12.5px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  transition:background .15s var(--ease);
+}
+.ed-btn:hover:not(:disabled){background:rgba(9,65,2,.08)}
+.ed-btn:disabled{opacity:.35;cursor:not-allowed}
+.ed-sep{width:1px;height:18px;background:var(--line-strong);margin:0 2px}
+.ed-ai{
+  border:1px solid var(--green-tint-40);background:#fff;color:var(--green);
+  border-radius:var(--r-pill);padding:6px 11px;font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  box-shadow:var(--sh-xs);transition:all .15s var(--ease);
+}
+@media(max-width:440px){
+  .ed-bar{padding:6px 7px;gap:5px}
+  .ed-btn{padding:0 6px;font-size:12px;min-width:26px;height:27px}
+  .ed-ai{padding:5px 9px;font-size:11.5px}
+}
+.ed-ai:hover:not(:disabled){background:var(--green);border-color:var(--green);color:#fff}
+.ed-ai:disabled{opacity:.5;cursor:not-allowed}
+.ed-wrap textarea{border:0;border-radius:0;margin-top:0;min-height:116px;padding:12px 13px;background:transparent}
+.ed-wrap textarea:focus{outline:none;box-shadow:none}
+.ed-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:7px 12px;background:var(--surface);border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--mut);font-weight:500;
+}
+.ed-msg{font-size:12.5px;padding:8px 12px;border-top:1px solid var(--line);background:var(--warn-bg);color:var(--warn)}
+.ed-msg.ok{background:var(--ok-bg);color:var(--ok)}
+.ed-msg.err{background:var(--err-bg);color:var(--err)}
+
+/* =========================================================
+   Colonne d'aperçu A4
+   ========================================================= */
+#view{min-width:0}
+.preview-shell{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:14px;
+  box-shadow:var(--sh-sm);
+}
+.preview-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px;
+}
+.preview-hdr-l{display:flex;align-items:center;gap:8px;min-width:0}
+.preview-hdr-l strong{font-size:14px;font-weight:800;color:var(--green);white-space:nowrap}
+.preview-zoom-btn{
+  border:1px solid var(--line);background:var(--cream);color:var(--green);
+  border-radius:var(--r-pill);padding:5px 11px;font-size:12px;font-weight:700;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:all .15s var(--ease);
+}
+.preview-zoom-btn:hover{background:var(--green);border-color:var(--green);color:#fff}
+.preview-canvas{
+  background:var(--cream);
+  border-radius:var(--r-md);
+  padding:14px;
+}
+#pages svg{
+  display:block;width:100%;max-width:600px;height:auto;
+  margin:0 auto 14px;background:#fff;
+  box-shadow:0 8px 28px rgba(9,65,2,.12);
+  border-radius:3px;
+}
+#pages svg:last-child{margin-bottom:0}
+#msg{
+  font-size:12.5px;text-align:center;color:var(--mut);
+  margin-bottom:10px;min-height:18px;padding:6px 10px;
+  border-radius:var(--r-sm);background:var(--surface-alt);line-height:1.35;
+}
+#msg.warn{
+  color:var(--warn);background:var(--warn-bg);
+  border:1px solid var(--warn-bd);font-weight:700;
+}
+
+/* =========================================================
+   Barre d'export desktop / tablette
+   ========================================================= */
+footer.desk-footer{
+  display:none;
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:12px 18px;
+  gap:10px;justify-content:center;align-items:center;
+}
+footer.desk-footer .btn{min-width:190px;padding:11px 22px}
+
+/* =========================================================
+   Dock flottant mobile inspiré de la capture 2
+   ========================================================= */
+.mobile-dock{
+  position:fixed;
+  left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  width:min(calc(100vw - 24px),410px);
+  height:66px;
+  background:var(--green);
+  border-radius:var(--r-pill);
+  padding:0 8px;
+  display:grid;
+  grid-template-columns:1fr 1fr 68px 1fr 1fr;
+  align-items:center;
+  box-shadow:var(--sh-dock);
+  z-index:30;
+}
+.dock-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:none;border:0;color:rgba(244,241,232,.68);
+  font-size:10.5px;font-weight:600;
+  height:52px;border-radius:var(--r-pill);
+  transition:color .16s var(--ease),background .16s var(--ease);
+}
+.dock-item svg{width:20px;height:20px}
+.dock-item.on{color:#fff;font-weight:800}
+.dock-item.on svg{color:#fff}
+.dock-center-slot{display:flex;align-items:center;justify-content:center;position:relative}
+.dock-fab{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--orange);color:#fff;
+  border:4px solid var(--cream);
+  display:flex;align-items:center;justify-content:center;
+  transform:translateY(-16px);
+  box-shadow:0 8px 20px rgba(255,87,0,.42);
+  transition:transform .18s var(--ease),background .16s var(--ease);
+}
+.dock-fab:hover{background:var(--orange-hover)}
+.dock-fab:active{transform:translateY(-14px) scale(.94)}
+.dock-fab svg{width:23px;height:23px}
+
+/* Bottom sheet Export mobile (style capture 2 bas-gauche) */
+.sheet-backdrop{
+  display:none;position:fixed;inset:0;z-index:55;
+  background:rgba(6,44,1,.50);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  align-items:flex-end;justify-content:center;
+}
+.sheet-backdrop.open{display:flex;animation:fadeIn .2s var(--ease)}
+.export-sheet{
+  position:relative;width:100%;max-width:480px;
+  background:var(--surface);
+  border-radius:28px 28px 0 0;
+  padding:28px 20px calc(22px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -12px 44px rgba(6,44,1,.25);
+  display:grid;gap:10px;
+  animation:slideUp .26s var(--ease);
+}
+.sheet-close{
+  position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+  width:44px;height:44px;border-radius:50%;
+  background:#fff;border:1px solid var(--line);color:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;line-height:1;box-shadow:var(--sh-md);
+}
+.sheet-title{
+  text-align:center;font-size:18px;font-weight:800;color:var(--green);margin-bottom:2px;
+}
+.sheet-sub{
+  text-align:center;font-size:13px;color:var(--mut);margin-bottom:6px;
+}
+.export-sheet .btn{width:100%;padding:14px 18px;font-size:15px}
+.sheet-divider{height:1px;background:var(--line);margin:4px 0}
+.sheet-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet-row-2 .btn{padding:11px 12px;font-size:13px}
+
+/* =========================================================
+   Modale aperçu grand format
+   ========================================================= */
+.zoom-modal{
+  display:none;position:fixed;inset:0;z-index:65;
+  background:rgba(6,44,1,.62);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  padding:16px;align-items:center;justify-content:center;overflow:auto;
+}
+.zoom-modal.open{display:flex;animation:fadeIn .2s var(--ease)}
+.zoom-box{
+  position:relative;width:100%;max-width:650px;
+  background:var(--surface);border-radius:26px;
+  padding:18px;box-shadow:var(--sh-lg);
+  max-height:92vh;display:flex;flex-direction:column;gap:12px;
+  animation:popIn .22s var(--ease);
+}
+.zoom-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.zoom-head strong{font-size:16px;font-weight:800;color:var(--green)}
+.zoom-scroll{
+  overflow:auto;background:var(--cream);
+  border-radius:var(--r-md);padding:14px;
+}
+.zoom-scroll svg{
+  display:block;width:100%;height:auto;background:#fff;
+  box-shadow:0 6px 22px rgba(9,65,2,.14);border-radius:3px;
+}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(32px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes popIn{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
+
+/* =========================================================
+   Responsive breakpoints
+   ========================================================= */
+/* Tablette (768px+) : formulaire + aperçu côte à côte, footer classique */
+@media(min-width:768px){
+  body{padding-bottom:84px}
+  .mobile-dock{display:none}
+  footer.desk-footer{display:flex}
+  main{
+    grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+    align-items:start;padding:22px 20px;gap:22px;
+  }
+  body[data-v] #view,body[data-v] #form{display:block}
+  #view{position:sticky;top:82px;max-height:calc(100vh - 170px);overflow:auto;scrollbar-width:thin}
+  #pages svg{max-width:min(100%,calc((100vh - 280px)*.707))}
+}
+
+/* Grand écran (1060px+) : sidebar Vert Chronos fixe + espace principal aéré */
+@media(min-width:1060px){
+  body{
+    padding-bottom:0;
+    display:grid;grid-template-columns:282px minmax(0,1fr);
+    min-height:100vh;
+  }
+  aside#sidebar{
+    position:sticky;top:0;height:100vh;
+    width:282px;max-width:none;
+    transform:none;box-shadow:none;z-index:5;
+  }
+  .sb-close{display:none}
+  .backdrop{display:none !important}
+  header.app-hdr{display:none}
+  main{
+    max-width:1360px;
+    padding:28px 32px 104px;
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    gap:26px;
+  }
+  #view{top:26px;max-height:calc(100vh - 122px)}
+  #pages svg{max-width:min(100%,calc((100vh - 236px)*.707))}
+  footer.desk-footer{
+    left:282px;justify-content:flex-end;
+    padding:12px 32px;
+  }
+  footer.desk-footer .btn{min-width:205px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body data-v="form">
+<div class="backdrop" id="backdrop"></div>
+
+<aside id="sidebar" aria-label="Étapes de création du CV">
+  <div>
+    <div class="sb-close-row">
+      <button type="button" class="sb-logo-btn" id="sbLogoHome" aria-label="Chronos Services — Choisir un modèle">
+        <img src="assets/logo-chronos-on-dark.png" alt="Chronos Services" width="176" height="55">
+      </button>
+      <button type="button" class="sb-close" id="sbClose" aria-label="Fermer le menu">×</button>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Progression"></nav>
+  </div>
+  <div class="sb-prog">
+    <div class="sb-prog-top">
+      <span>Avancement du CV</span>
+      <span id="progPct">0 %</span>
+    </div>
+    <div class="sb-prog-bar">
+      <div class="sb-prog-fill" id="progFill" style="width:0%"></div>
+    </div>
+    <div class="sb-meta">
+      <span>chronos-services.netlify.app</span>
+    </div>
+  </div>
+</aside>
+
+<div class="workspace">
+  <header class="app-hdr">
+    <div class="hdr-left">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Ouvrir les étapes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <span class="menu-txt">Étapes</span>
+      </button>
+      <button type="button" class="brand-logo-hdr" id="hdrLogoHome" aria-label="Chronos Services — Choisir un modèle">
+        <img src="assets/logo-chronos-color.png" alt="Chronos Services" width="160" height="50">
+      </button>
+    </div>
+    <div class="hdr-right">
+      <span class="hdr-pct" id="hdrPct">0 %</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-t="form" class="on">Remplir</button>
+      <button type="button" data-t="view">Aperçu</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="form">
+      <div class="step-header">
+        <div class="step-top-meta">
+          <div class="step-kicker" id="stepKicker">Étape 2 · Créer mon CV</div>
+          <span class="step-count-pill" id="stepCountPill"></span>
+        </div>
+        <h1 class="step-title" id="stepTitle">Coordonnées</h1>
+        <p class="step-desc" id="stepDesc"></p>
+      </div>
+      <div class="h-steps" id="hSteps" aria-label="Étapes du formulaire"></div>
+      <div class="card">
+        <div id="fields"></div>
+        <div class="row" id="stepNav">
+          <button type="button" class="btn soft" id="prev">← Précédent</button>
+          <button type="button" class="btn p" id="next">Suivant →</button>
+        </div>
+      </div>
+      <div class="util-row">
+        <button type="button" class="btn" id="demo">Remplir un exemple</button>
+        <button type="button" class="btn" id="clear">Tout effacer</button>
+      </div>
+    </section>
+
+    <section id="view" aria-label="Aperçu A4 du CV">
+      <div class="preview-shell">
+        <div class="preview-hdr">
+          <div class="preview-hdr-l">
+            <strong>Aperçu A4</strong>
+            <span class="pill w" id="previewTplBadge">Word</span>
+          </div>
+          <button type="button" class="preview-zoom-btn" id="previewZoomBtn" aria-label="Agrandir l'aperçu">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Agrandir</span>
+          </button>
+        </div>
+        <div id="msg"></div>
+        <div class="preview-canvas">
+          <div id="pages"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="desk-footer">
+  <button type="button" class="btn o" id="editable">Télécharger Word</button>
+  <button type="button" class="btn p" id="pdf">Télécharger PDF</button>
+</footer>
+
+<!-- Dock flottant mobile -->
+<nav class="mobile-dock" aria-label="Navigation rapide">
+  <button type="button" class="dock-item" data-dock="models" id="dockModels">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Modèles</span>
+  </button>
+  <button type="button" class="dock-item on" data-dock="form" id="dockForm">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>Remplir</span>
+  </button>
+  <div class="dock-center-slot">
+    <button type="button" class="dock-fab" id="dockExport" aria-label="Exporter le CV">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+  </div>
+  <button type="button" class="dock-item" data-dock="view" id="dockView">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Aperçu</span>
+  </button>
+  <button type="button" class="dock-item" data-dock="steps" id="dockSteps">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+    <span>Étapes</span>
+  </button>
+</nav>
+
+<!-- Bottom Sheet Export mobile -->
+<div class="sheet-backdrop" id="exportSheet" role="dialog" aria-modal="true" aria-label="Exporter votre CV">
+  <div class="export-sheet">
+    <button type="button" class="sheet-close" id="sheetClose" aria-label="Fermer">×</button>
+    <div class="sheet-title">Exporter votre CV</div>
+    <div class="sheet-sub" id="sheetTplSub">Prêt au téléchargement en haute qualité A4.</div>
+    <button type="button" class="btn p" id="sheetPdf">Télécharger PDF</button>
+    <button type="button" class="btn o" id="sheetEditable">Télécharger Word (.docx)</button>
+    <div class="sheet-divider"></div>
+    <div class="sheet-row-2">
+      <button type="button" class="btn soft" id="sheetDemo">Remplir exemple</button>
+      <button type="button" class="btn danger-ghost" id="sheetClear">Tout effacer</button>
+    </div>
+  </div>
+</div>
+
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Aperçu du modèle">
+  <div class="zoom-box">
+    <div class="zoom-head">
+      <strong id="zoomTitle">Aperçu du modèle</strong>
+      <button type="button" class="btn soft" id="zoomClose" style="padding:7px 14px;font-size:13px">Fermer</button>
+    </div>
+    <div class="zoom-scroll" id="zoomContent"></div>
+    <div class="row" style="margin-top:0">
+      <button type="button" class="btn p" id="zoomUse" style="width:100%">Utiliser ce modèle</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/templates-b64.js"></script>
+<script src="js/modeles-assets.js"></script>
+<script src="js/modeles.js"></script>
+<script src="js/mise-en-page.js"></script>
+<script>
+"use strict";
+
+const { SIL, TPL_DOCX_1, TPL_PPTX_2 } = window.CV_ASSETS;
+const KEY = "cvapp2", LEGACY_KEY = "cvbeta1";
+const $ = id => document.getElementById(id);
+
+const isPptTpl = () => S.tpl !== "blue";
+const tplName = () => (TEMPLATE_CATALOG.find(t => t.id === S.tpl) || TEMPLATE_CATALOG[0]).title;
+
+const blank = () => ({
+  tpl: "blue",
+  nom: "",
+  prenom: "",
+  nomFamille: "",
+  poste: "",
+  showPosteTitle: true,
+  niveauDiplome: "",
+  adresse: "",
+  tel: "",
+  email: "",
+  pnpe: "",
+  photo: "",
+  profil: "",
+  competences: "",
+  langues: "",
+  interets: "",
+  exp: [{}],
+  form: [{}],
+  extra: [],
+  order: {}
+});
+
+let S = blank();
+let stage = 2; // 1 = Sélectionner un modèle, 2 = Créer mon CV, 3 = Finaliser
+let step = 1;  // Index dans STEPS (0 = Importer IA, 1 = Coordonnées, ...)
+let expIdx = 0;
+let formIdx = 0;
+const edHistory = {}; // historique annuler/rétablir par champ
+const edNotes = {};   // messages IA par champ
+let silOval = "";
+let importText = "";
+let importImageData = "";
+let importImageName = "";
+let importBusy = false;
+let importNote = "";
+let importNoteKind = "";
+let aiResult = null;
+let serverInfo = { checked: false, reachable: false, configured: false, model: "openai/gpt-oss-120b", vision: false };
+
+const MONTHS = [
+  ["", "Mois"], ["01", "Janv."], ["02", "Févr."], ["03", "Mars"], ["04", "Avr."],
+  ["05", "Mai"], ["06", "Juin"], ["07", "Juil."], ["08", "Août"],
+  ["09", "Sept."], ["10", "Oct."], ["11", "Nov."], ["12", "Déc."]
+];
+const MONTH_MAP = Object.fromEntries(MONTHS.filter(m => m[0]));
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = ["", ...Array.from({ length: 55 }, (_, i) => String(CURRENT_YEAR + 5 - i))];
+const DIPLOMA_LEVELS = [
+  "", "CAP / BEP", "Baccalauréat", "Bac+2 (BTS, DUT)", "Bac+3 (Licence, Bachelor)",
+  "Bac+4 (Maîtrise)", "Bac+5 (Master, Ingénieur)", "Doctorat", "Certificat / Formation professionnelle"
+];
+
+function syncFullName() {
+  const full = [S.prenom, S.nomFamille].map(v => (v || "").trim()).filter(Boolean).join(" ");
+  S.nom = full;
+}
+function splitLegacyName() {
+  if ((S.prenom || S.nomFamille) || !S.nom.trim()) return;
+  const parts = S.nom.trim().split(/\s+/);
+  S.prenom = parts.shift() || "";
+  S.nomFamille = parts.join(" ");
+}
+function formatPeriod(o) {
+  const sPart = [MONTH_MAP[o.dStartM] || "", o.dStartY || ""].filter(Boolean).join(" ");
+  const ePart = o.current ? "Aujourd'hui" : [MONTH_MAP[o.dEndM] || "", o.dEndY || ""].filter(Boolean).join(" ");
+  if (sPart && ePart) return `${sPart} - ${ePart}`;
+  if (sPart) return sPart;
+  if (ePart) return ePart;
+  return o.dates || "";
+}
+function syncEntryDates(o) {
+  if (o.dStartY || o.dEndY || o.dStartM || o.dEndM || o.current) {
+    o.dates = formatPeriod(o);
+  }
+}
+
+const load = d => {
+  if (!d || typeof d !== "object") return;
+  S = Object.assign(blank(), d);
+  if (typeof S.showPosteTitle !== "boolean") S.showPosteTitle = true;
+  if (!Array.isArray(S.exp) || !S.exp.length) S.exp = [{}];
+  if (!Array.isArray(S.form) || !S.form.length) S.form = [{}];
+  if (S.tpl !== "blue" && S.tpl !== "olive" && !NEW_MODELS[S.tpl]) S.tpl = "blue";
+  if (!Array.isArray(S.extra)) S.extra = [];
+  if (!S.order || typeof S.order !== "object") S.order = {};
+  splitLegacyName();
+};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const hasData = () => Boolean(
+  S.nom.trim() || S.poste.trim() || S.tel.trim() || S.email.trim() || S.profil.trim() ||
+  S.competences.trim() || (S.extra || []).length || S.exp.some(o => Object.values(o).some(Boolean)) || S.form.some(o => Object.values(o).some(Boolean))
+);
+
+const STEPS = [
+  { id: "import", label: "Importer (IA)", desc: "Collez un message client ou chargez un ancien CV / scan pour pré-remplir le formulaire.", isImport: true },
+  {
+    id: "coord", label: "Coordonnées", desc: "Vos informations personnelles affichées en haut ou dans la colonne latérale.",
+    fields: [
+      ["nom", "Nom et prénom", "text", ""],
+      ["poste", "Poste recherché", "text", "p"],
+      ["tel", "Numéro de téléphone", "tel", ""],
+      ["email", "E-mail", "email", ""],
+      ["adresse", "Adresse", "text", ""],
+      ["pnpe", "N° PNPE (facultatif)", "text", "w"]
+    ]
+  },
+  {
+    id: "form", label: "Formation", desc: "Vos diplômes, certificats et formations, de la plus récente à la plus ancienne.", list: "form", add: "Ajouter une formation",
+    fields: [
+      ["dates", "Période", "text", ""],
+      ["etab", "Établissement", "text", ""],
+      ["dip", "Diplôme / Formation", "text", ""]
+    ]
+  },
+  {
+    id: "exp", label: "Expérience", desc: "Vos postes occupés et missions principales (une mission par ligne).", list: "exp", add: "Ajouter une expérience",
+    fields: [
+      ["dates", "Période (ex. 2021-2023)", "text", ""],
+      ["ent", "Entreprise", "text", ""],
+      ["poste", "Poste occupé", "text", ""],
+      ["missions", "Missions (une par ligne)", "area", ""]
+    ]
+  },
+  {
+    id: "comp", label: "Compétences", desc: "Une compétence par ligne (affichée dans les modèles PowerPoint).",
+    fields: [
+      ["competences", "Compétences (une par ligne)", "area", "p"]
+    ]
+  },
+  {
+    id: "profil", label: "Profil", desc: "Présentez votre parcours et vos objectifs en quelques phrases courtes.",
+    fields: [
+      ["profil", "Votre profil en quelques lignes", "area", ""]
+    ]
+  },
+  {
+    id: "lang", label: "Langues", desc: "Une langue par ligne avec votre niveau (affichée selon le modèle).",
+    fields: [
+      ["langues", "Langues (une par ligne)", "area", "w"]
+    ]
+  },
+  {
+    id: "interets", label: "Centres d'intérêt", desc: "Un centre d'intérêt par ligne (affiché selon le modèle).",
+    fields: [
+      ["interets", "Centres d'intérêt (un par ligne)", "area", "w"]
+    ]
+  }
+];
+
+function sectionDone(id) {
+  if (id === "coord") return Boolean(S.nom.trim() && (S.tel.trim() || S.email.trim()));
+  if (id === "form") return S.form.some(o => o.dates || o.etab || o.dip);
+  if (id === "exp") return S.exp.some(o => o.dates || o.ent || o.poste || o.missions);
+  if (id === "comp") return Boolean(S.competences.trim());
+  if (id === "profil") return Boolean(S.profil.trim());
+  if (id === "lang") return Boolean(S.langues.trim());
+  if (id === "interets") return Boolean(S.interets.trim());
+  if (id === "extra") return S.extra.some(o => (o.contenu || "").trim());
+  return false;
+}
+
+function calcProgress() {
+  let score = 10; // modèle sélectionné
+  if (S.nom.trim()) score += 10;
+  if (S.tel.trim() || S.email.trim()) score += 5;
+  if (S.adresse.trim() || S.poste.trim()) score += 5;
+  if (sectionDone("form")) score += 15;
+  if (sectionDone("exp")) score += 20;
+  if (sectionDone("profil")) score += 15;
+  if (NEW_MODELS[S.tpl]) {
+    if (sectionDone("comp")) score += 10;
+    if (sectionDone("lang")) score += 10;
+  } else if (S.tpl === "olive") {
+    if (sectionDone("comp")) score += 15;
+    if (S.poste.trim()) score += 5;
+  } else {
+    if (sectionDone("lang")) score += 10;
+    if (sectionDone("interets")) score += 5;
+    if (S.photo) score += 5;
+  }
+  return Math.min(100, score);
+}
+
+function updateProgress() {
+  const pct = calcProgress();
+  const pp = $("progPct"), pf = $("progFill"), hp = $("hdrPct");
+  if (pp) pp.textContent = pct + " %";
+  if (pf) pf.style.width = pct + "%";
+  if (hp) hp.textContent = pct + " %";
+}
+
+function el(t, p, txt, cls) {
+  const e = document.createElement(t);
+  if (txt) e.textContent = txt;
+  if (cls) e.className = cls;
+  p && p.append(e);
+  return e;
+}
+
+function addPill(container, kind) {
+  if (!kind) return;
+  if (kind === "w") el("span", container, "Word", "pill w");
+  if (kind === "p") el("span", container, "PowerPoint", "pill p");
+}
+
+function field(p, obj, [k, l, type, pill], id) {
+  const lb = el("label", p);
+  const row = el("span", lb, null, "lbl-row");
+  el("span", row, l);
+  addPill(row, pill);
+  const i = el(type === "area" ? "textarea" : "input", lb);
+  i.id = id;
+  if (type && type !== "area") i.type = type;
+  if (type === "area") lb.className = "wide";
+  i.value = obj[k] || "";
+  i.oninput = () => { obj[k] = i.value; save(); draw(); updateProgress(); renderStepper(); };
+}
+
+function updateTplUI() {
+  const ed = $("editable");
+  const pdf = $("pdf");
+  const badge = $("previewTplBadge");
+  const sEd = $("sheetEditable");
+  const sSub = $("sheetTplSub");
+  const isOlive = isPptTpl();
+  ed.textContent = isOlive ? "Télécharger PowerPoint" : "Télécharger Word";
+  ed.className = "btn o";
+  pdf.className = "btn p";
+  if (badge) {
+    badge.textContent = isOlive ? "PowerPoint" : "Word";
+    badge.className = "pill " + (isOlive ? "p" : "w");
+  }
+  if (sEd) sEd.textContent = isOlive ? "Télécharger PowerPoint (.pptx)" : "Télécharger Word (.docx)";
+  if (sSub) sSub.textContent = "Modèle actif : " + tplName() + " · Haute qualité A4";
+  updateProgress();
+}
+
+function setTemplate(tpl) {
+  if (tpl !== "blue" && tpl !== "olive" && !NEW_MODELS[tpl]) return;
+  S.tpl = tpl;
+  save();
+  updateTplUI();
+  draw();
+  if (stage === 1 || stage === 3) form();
+  else renderStepper();
+}
+
+function closeDrawer() { document.body.classList.remove("nav-open"); }
+function openDrawer() { document.body.classList.add("nav-open"); }
+function closeExportSheet() { const s = $("exportSheet"); if (s) s.classList.remove("open"); }
+function openExportSheet() { updateTplUI(); const s = $("exportSheet"); if (s) s.classList.add("open"); }
+
+$("menuBtn").onclick = openDrawer;
+$("sbClose").onclick = closeDrawer;
+$("backdrop").onclick = closeDrawer;
+if ($("sbLogoHome")) $("sbLogoHome").onclick = () => goTo(1);
+if ($("hdrLogoHome")) $("hdrLogoHome").onclick = () => goTo(1);
+if ($("sheetClose")) $("sheetClose").onclick = closeExportSheet;
+if ($("exportSheet")) $("exportSheet").onclick = e => { if (e.target === $("exportSheet")) closeExportSheet(); };
+if ($("sheetPdf")) $("sheetPdf").onclick = () => { closeExportSheet(); $("pdf").click(); };
+if ($("sheetEditable")) $("sheetEditable").onclick = () => { closeExportSheet(); $("editable").click(); };
+if ($("sheetDemo")) $("sheetDemo").onclick = () => { closeExportSheet(); $("demo").click(); };
+if ($("sheetClear")) $("sheetClear").onclick = () => { $("clear").click(); if (armedClear) $("sheetClear").textContent = "Confirmer ?"; else { $("sheetClear").textContent = "Tout effacer"; closeExportSheet(); } };
+
+if ($("dockModels")) $("dockModels").onclick = () => goTo(1);
+if ($("dockForm")) $("dockForm").onclick = () => { if (stage === 1) goTo(2, step || 1); else view("form"); };
+if ($("dockExport")) $("dockExport").onclick = openExportSheet;
+if ($("dockView")) $("dockView").onclick = () => { if (stage === 1) stage = 2; form(); view("view"); };
+if ($("dockSteps")) $("dockSteps").onclick = openDrawer;
+
+if ($("previewZoomBtn")) {
+  $("previewZoomBtn").onclick = () => {
+    const tpl = TEMPLATE_CATALOG.find(t => t.id === S.tpl) || TEMPLATE_CATALOG[0];
+    $("zoomTitle").textContent = "Aperçu en direct — " + tpl.title;
+    $("zoomContent").innerHTML = $("pages").innerHTML;
+    const useBtn = $("zoomUse");
+    useBtn.className = "btn p";
+    useBtn.textContent = "Télécharger PDF";
+    useBtn.onclick = () => { $("zoomModal").classList.remove("open"); $("pdf").click(); };
+    $("zoomModal").classList.add("open");
+  };
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDrawer();
+    closeExportSheet();
+    $("zoomModal").classList.remove("open");
+  }
+});
+
+function syncDockState(activeView) {
+  const m = $("dockModels"), f = $("dockForm"), v = $("dockView");
+  if (!m || !f || !v) return;
+  m.classList.toggle("on", stage === 1);
+  v.classList.toggle("on", stage !== 1 && activeView === "view");
+  f.classList.toggle("on", stage !== 1 && activeView !== "view");
+}
+
+function renderHorizontalSteps() {
+  const host = $("hSteps");
+  if (!host) return;
+  host.textContent = "";
+  const formSteps = STEPS.map((s, idx) => ({ s, idx })).filter(x => !x.s.isImport);
+  const shortLabels = {
+    coord: "Infos",
+    form: "Formation",
+    exp: "Expérience",
+    comp: "Compét.",
+    profil: "Profil",
+    lang: "Langues",
+    interets: "Intérêts"
+  };
+  formSteps.forEach(({ s, idx }, n) => {
+    const isOn = stage === 2 && step === idx;
+    const isDone = sectionDone(s.id);
+    const btn = el("button", host, null, "h-step" + (isOn ? " on" : "") + (isDone && !isOn ? " done" : ""));
+    btn.type = "button";
+    btn.setAttribute("aria-label", s.label);
+    if (isOn) btn.setAttribute("aria-current", "step");
+    el("span", btn, isDone && !isOn ? "✓" : String(n + 1), "h-dot");
+    el("span", btn, shortLabels[s.id] || s.label, "h-lbl");
+    btn.onclick = () => goTo(2, idx);
+  });
+}
+
+function goTo(newStage, newStep) {
+  stage = newStage;
+  if (typeof newStep === "number") step = newStep;
+  closeDrawer();
+  closeExportSheet();
+  view("form");
+  form();
+}
+
+function renderStepper() {
+  const host = $("stepper");
+  if (!host) return;
+  host.textContent = "";
+
+  // Étape 1 : Sélectionner un modèle
+  const g1 = el("div", host, null, "st-group");
+  el("div", g1, null, "st-line solid");
+  const b1 = el("div", g1, stage > 1 ? "✓" : "1", "st-badge " + (stage > 1 ? "done" : "active"));
+  b1.setAttribute("aria-hidden", "true");
+  const h1 = el("button", g1, "Sélectionner un modèle", "st-head");
+  h1.type = "button";
+  h1.onclick = () => goTo(1);
+  const sub1 = el("div", g1, null, "st-sub");
+  if (stage > 1) {
+    el("strong", sub1, "Étape complétée");
+    sub1.append("Modèle actif : " + tplName() + ". ");
+    sub1.append("Modifiable à tout moment.");
+  } else {
+    sub1.textContent = "Choisissez un modèle Word ou PowerPoint.";
+  }
+
+  // Étape 2 : Créer mon CV + rubriques verticales
+  const g2 = el("div", host, null, "st-group");
+  el("div", g2, null, "st-line " + (stage === 3 ? "solid" : "dashed"));
+  const b2 = el("div", g2, stage === 3 ? "✓" : "2", "st-badge " + (stage === 2 ? "active" : (stage === 3 ? "done" : "")));
+  b2.setAttribute("aria-hidden", "true");
+  const h2 = el("button", g2, "Créer mon CV", "st-head");
+  h2.type = "button";
+  h2.onclick = () => goTo(2, step);
+
+  const list = el("div", g2, null, "st-children");
+  STEPS.forEach((s, n) => {
+    const active = stage === 2 && step === n;
+    const btn = el("button", list, null, "st-child" + (active ? " on" : ""));
+    btn.type = "button";
+    el("span", btn, s.label);
+    if (s.isImport) {
+      el("span", btn, "IA", "ia-tag");
+    } else if (sectionDone(s.id)) {
+      el("span", btn, "✓", "dot-ok");
+    }
+    btn.onclick = () => goTo(2, n);
+  });
+
+  // Étape 3 : Finaliser
+  const g3 = el("div", host, null, "st-group");
+  const b3 = el("div", g3, "3", "st-badge" + (stage === 3 ? " active" : ""));
+  b3.setAttribute("aria-hidden", "true");
+  const h3 = el("button", g3, "Finaliser", "st-head");
+  h3.type = "button";
+  h3.onclick = () => goTo(3);
+  const sub3 = el("div", g3, "Relire puis télécharger le PDF et le fichier modifiable.", "st-sub");
+  sub3.style.opacity = stage === 3 ? "1" : "0.85";
+
+  renderHorizontalSteps();
+  updateProgress();
+}
+
+/* Chargement paresseux des librairies OCR / PDF uniquement si nécessaire */
+const loadedScripts = {};
+function loadScript(src) {
+  if (loadedScripts[src]) return loadedScripts[src];
+  loadedScripts[src] = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Impossible de charger : " + src));
+    document.head.append(s);
+  });
+  return loadedScripts[src];
+}
+
+async function checkServer() {
+  try {
+    const res = await fetch("/.netlify/functions/extract-cv", { method: "GET" });
+    if (!res.ok) throw new Error("not ok");
+    const j = await res.json();
+    serverInfo = {
+      checked: true,
+      reachable: true,
+      configured: Boolean(j.configured),
+      model: j.model || "openai/gpt-oss-120b",
+      vision: Boolean(j.vision)
+    };
+  } catch {
+    serverInfo = { checked: true, reachable: false, configured: false, model: "openai/gpt-oss-120b", vision: false };
+  }
+  if (stage === 2 && step === 0) form();
+}
+
+function renderImportStatus(parent) {
+  let cls = "imp-status", txt = "Vérification du serveur IA Groq…";
+  if (serverInfo.checked) {
+    if (serverInfo.reachable && serverInfo.configured) {
+      cls += " ok";
+      txt = `IA Groq prête (${serverInfo.model})${serverInfo.vision ? " · vision directe activée" : " · lecture photo/scan via OCR français"}.`;
+    } else if (serverInfo.reachable && !serverInfo.configured) {
+      cls += " warn";
+      txt = "Serveur détecté mais la clé GROQ_API_KEY manque dans Netlify. L'OCR et l'extraction PDF/Word restent utilisables.";
+    } else {
+      cls += " warn";
+      txt = "Mode local (sans fonction serveur Netlify) : vous pouvez déjà extraire le texte d'un PDF, Word ou scan, et remplir le formulaire. L'analyse IA fonctionnera après déploiement sur Netlify.";
+    }
+  }
+  el("div", parent, txt, cls);
+}
+
+async function resizeImageForAI(file, maxSide = 1600) {
+  const u = URL.createObjectURL(file);
+  const im = new Image();
+  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error("Image illisible.")); im.src = u; });
+  const k = Math.min(1, maxSide / Math.max(im.width, im.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(im.width * k));
+  c.height = Math.max(1, Math.round(im.height * k));
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(im, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(u);
+  return c.toDataURL("image/jpeg", 0.88);
+}
+
+async function extractDocxText(file) {
+  const buf = await file.arrayBuffer();
+  const z = await JSZip.loadAsync(buf);
+  const docXml = z.file("word/document.xml");
+  if (!docXml) throw new Error("Fichier Word invalide (document.xml absent).");
+  const xml = new DOMParser().parseFromString(await docXml.async("string"), "application/xml");
+  const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const paras = [...xml.getElementsByTagNameNS(WNS, "p")];
+  return paras.map(p => [...p.getElementsByTagNameNS(WNS, "t")].map(t => t.textContent).join("")).filter(s => s.trim()).join("\n");
+}
+
+async function extractPptxText(file) {
+  const buf = await file.arrayBuffer();
+  const z = await JSZip.loadAsync(buf);
+  const slides = Object.keys(z.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort();
+  if (!slides.length) throw new Error("Aucune diapositive trouvée dans le PowerPoint.");
+  const ANS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+  const out = [];
+  for (const s of slides) {
+    const xml = new DOMParser().parseFromString(await z.file(s).async("string"), "application/xml");
+    [...xml.getElementsByTagNameNS(ANS, "p")].forEach(p => {
+      const t = [...p.getElementsByTagNameNS(ANS, "t")].map(x => x.textContent).join("").trim();
+      if (t) out.push(t);
+    });
+  }
+  return out.join("\n");
+}
+
+async function extractPdfText(file) {
+  importNote = "Chargement du lecteur PDF…";
+  importNoteKind = "";
+  form();
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const buf = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
+    let lastY = null, line = "";
+    const lines = [];
+    for (const it of tc.items) {
+      const y = it.transform?.[5];
+      if (lastY !== null && Math.abs(y - lastY) > 4) {
+        if (line.trim()) lines.push(line.trim());
+        line = "";
+      }
+      line += (line ? " " : "") + it.str;
+      lastY = y;
+    }
+    if (line.trim()) lines.push(line.trim());
+    pages.push(lines.join("\n"));
+  }
+  return pages.join("\n\n").trim();
+}
+
+async function runClientOCR(dataUrl) {
+  importNote = "Chargement de l'OCR français (Tesseract)…";
+  importNoteKind = "";
+  form();
+  await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+  const worker = await window.Tesseract.createWorker("fra", 1, {
+    logger: m => {
+      if (m.status === "recognizing text") {
+        importNote = `Lecture de la photo/scan en cours : ${Math.round((m.progress || 0) * 100)} %`;
+        const box = $("impMsg");
+        if (box) box.textContent = importNote;
+      }
+    }
+  });
+  try {
+    const res = await worker.recognize(dataUrl);
+    return (res?.data?.text || "").trim();
+  } finally {
+    await worker.terminate();
+  }
+}
+
+async function handleImportFile(file) {
+  if (!file) return;
+  importBusy = true;
+  aiResult = null;
+  importImageData = "";
+  importImageName = "";
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  try {
+    if (file.type.startsWith("image/") || ["jpg", "jpeg", "png", "webp"].includes(ext)) {
+      importNote = "Préparation de l'image…";
+      importNoteKind = "";
+      form();
+      const dataUrl = await resizeImageForAI(file, 1600);
+      importImageData = dataUrl;
+      importImageName = file.name;
+      if (serverInfo.vision) {
+        importNote = `Image prête (${file.name}). Cliquez sur « Analyser avec l'IA » pour l'envoyer en vision directe.`;
+        importNoteKind = "ok";
+      } else {
+        const ocr = await runClientOCR(dataUrl);
+        if (ocr) {
+          importText = ocr;
+          importNote = `Texte lu depuis « ${file.name} ». Vérifiez puis cliquez sur « Analyser avec l'IA ».`;
+          importNoteKind = "ok";
+        } else {
+          importNote = "Aucun texte lisible détecté sur cette image. Essayez une photo plus nette ou plus éclairée.";
+          importNoteKind = "warn";
+        }
+      }
+    } else if (ext === "pdf") {
+      const txt = await extractPdfText(file);
+      if (txt) {
+        importText = txt;
+        importNote = `Texte extrait de « ${file.name} ». Vérifiez puis cliquez sur « Analyser avec l'IA ».`;
+        importNoteKind = "ok";
+      } else {
+        importNote = "Ce PDF semble être un scan (image sans texte). Exportez-le en JPG/PNG pour lancer l'OCR.";
+        importNoteKind = "warn";
+      }
+    } else if (ext === "docx") {
+      importText = await extractDocxText(file);
+      importNote = `Texte extrait de « ${file.name} ».`;
+      importNoteKind = "ok";
+    } else if (ext === "pptx") {
+      importText = await extractPptxText(file);
+      importNote = `Texte extrait de « ${file.name} ».`;
+      importNoteKind = "ok";
+    } else {
+      importText = await file.text();
+      importNote = `Fichier texte chargé : « ${file.name} ».`;
+      importNoteKind = "ok";
+    }
+  } catch (err) {
+    importNote = `Lecture impossible : ${err.message || "format non supporté"}`;
+    importNoteKind = "err";
+  } finally {
+    importBusy = false;
+    form();
+  }
+}
+
+async function analyzeWithAI() {
+  if (!importText.trim() && !importImageData) {
+    importNote = "Collez un texte ou chargez un fichier/photo avant de lancer l'analyse.";
+    importNoteKind = "warn";
+    form();
+    return;
+  }
+  importBusy = true;
+  aiResult = null;
+  importNote = "Analyse IA en cours via Groq…";
+  importNoteKind = "";
+  form();
+  try {
+    const res = await fetch("/.netlify/functions/extract-cv", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: importText,
+        imageDataUrl: serverInfo.vision ? importImageData : "",
+        targetModel: S.tpl
+      })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || `Erreur serveur (${res.status})`);
+    aiResult = j.data;
+    importNote = `Extraction terminée (${j.model || serverInfo.model}). Vérifiez le résumé ci-dessous avant d'appliquer.`;
+    importNoteKind = "ok";
+  } catch (err) {
+    importNote = err.message || "Impossible de joindre la fonction IA Groq.";
+    importNoteKind = "err";
+  } finally {
+    importBusy = false;
+    form();
+  }
+}
+
+const aiExtra = r => (Array.isArray(r.extra) ? r.extra : [])
+  .map(s => ({ titre: String(s?.titre || "").trim().slice(0, 60), contenu: String(s?.contenu || "").trim() }))
+  .filter(s => s.contenu);
+
+function applyAiData(mode) {
+  if (!aiResult) return;
+  const r = aiResult;
+  if (mode === "replace") {
+    const keepTpl = S.tpl, keepPhoto = S.photo, keepOrder = S.order;
+    S = Object.assign(blank(), r, { tpl: keepTpl, photo: keepPhoto, order: keepOrder, prenom: "", nomFamille: "", extra: aiExtra(r) });
+    splitLegacyName();
+  } else {
+    ["nom", "poste", "adresse", "tel", "email", "pnpe", "profil", "competences", "langues", "interets"].forEach(k => {
+      if (!S[k].trim() && r[k]) S[k] = r[k];
+    });
+    splitLegacyName();
+    const curExp = S.exp.filter(o => Object.values(o).some(Boolean));
+    const newExp = (r.exp || []).filter(o => Object.values(o).some(Boolean));
+    if (!curExp.length && newExp.length) S.exp = newExp;
+    const curForm = S.form.filter(o => Object.values(o).some(Boolean));
+    const newForm = (r.form || []).filter(o => Object.values(o).some(Boolean));
+    if (!curForm.length && newForm.length) S.form = newForm;
+    aiExtra(r).forEach(n => {
+      const same = S.extra.find(s => (s.titre || "").trim().toLowerCase() === n.titre.toLowerCase());
+      if (!same) S.extra.push(n);
+      else if (!(same.contenu || "").trim()) same.contenu = n.contenu;
+    });
+  }
+  save();
+  draw();
+  step = 1;
+  aiResult = null;
+  form();
+}
+
+function renderImportPanel(F) {
+  const box = el("div", F, null, "imp-box");
+  renderImportStatus(box);
+
+  const drop = el("div", box, null, "imp-drop");
+  const fl = el("label", drop, "Charger un ancien CV, une photo ou un scan");
+  const fi = el("input", fl);
+  fi.type = "file";
+  fi.accept = ".txt,.pdf,.docx,.pptx,image/jpeg,image/png,image/webp";
+  fi.disabled = importBusy;
+  fi.onchange = () => handleImportFile(fi.files[0]);
+  el("small", drop, "Formats pris en charge : Texte (.txt), Word (.docx), PowerPoint (.pptx), PDF (.pdf), Photo/Scan (.jpg, .png, .webp via OCR français).");
+
+  const lb = el("label", box, "Ou coller les informations brutes du client");
+  const ta = el("textarea", lb);
+  ta.style.minHeight = "135px";
+  ta.placeholder = "Ex. message WhatsApp, e-mail ou texte extrait du CV du client…";
+  ta.value = importText;
+  ta.oninput = () => { importText = ta.value; };
+
+  if (importNote) {
+    const m = el("div", box, importNote, "imp-status" + (importNoteKind ? " " + importNoteKind : ""));
+    m.id = "impMsg";
+  }
+
+  const actions = el("div", box, null, "row left");
+  const go = el("button", actions, importBusy ? "Traitement…" : "Analyser avec l'IA", "btn p");
+  go.type = "button";
+  go.disabled = importBusy || (!importText.trim() && !importImageData);
+  go.onclick = analyzeWithAI;
+
+  const skip = el("button", actions, "Saisir manuellement", "btn");
+  skip.type = "button";
+  skip.onclick = () => { step = 1; form(); };
+
+  if (aiResult) {
+    const resBox = el("div", box, null, "imp-result");
+    el("strong", resBox, "Informations détectées (à vérifier avant d'appliquer) :");
+    const ul = el("ul", resBox);
+    const items = [];
+    if (aiResult.nom) items.push("Nom : " + aiResult.nom);
+    if (aiResult.poste) items.push("Poste recherché : " + aiResult.poste);
+    if (aiResult.tel) items.push("Téléphone : " + aiResult.tel);
+    if (aiResult.email) items.push("E-mail : " + aiResult.email);
+    if (aiResult.profil) items.push("Profil : présent");
+    if (aiResult.competences) items.push("Compétences : " + rows(aiResult.competences).length + " ligne(s)");
+    const ne = (aiResult.exp || []).filter(o => Object.values(o).some(Boolean)).length;
+    const nf = (aiResult.form || []).filter(o => Object.values(o).some(Boolean)).length;
+    if (ne) items.push(`Expériences : ${ne}`);
+    if (nf) items.push(`Formations : ${nf}`);
+    if (aiResult.langues) items.push("Langues : " + rows(aiResult.langues).length + " ligne(s)");
+    if (aiResult.interets) items.push("Centres d'intérêt : " + rows(aiResult.interets).length + " ligne(s)");
+    aiExtra(aiResult).forEach(s => items.push(`${s.titre || "Autre rubrique"} : ${rows(s.contenu).length} ligne(s)`));
+    if (!items.length) items.push("Aucun champ détecté dans ce texte.");
+    items.forEach(t => el("li", ul, t));
+
+    const r = el("div", resBox, null, "row left");
+    const apply = el("button", r, hasData() ? "Remplacer ma saisie" : "Remplir le formulaire", "btn p");
+    apply.type = "button";
+    apply.onclick = () => applyAiData("replace");
+    if (hasData()) {
+      const merge = el("button", r, "Compléter les champs vides", "btn");
+      merge.type = "button";
+      merge.onclick = () => applyAiData("merge");
+    }
+  }
+}
+
+let tplFilter = "all";
+
+const TEMPLATE_CATALOG = [
+  {
+    id: "blue",
+    title: "Modèle 1 — Bleu",
+    formatLabel: "Word (.docx)",
+    formatClass: "w",
+    hasPhoto: true,
+    desc: "Colonne grise, accents bleus, photo ovale, N° PNPE, langues et centres d'intérêt."
+  },
+  {
+    id: "olive",
+    title: "Modèle 2 — Vert olive",
+    formatLabel: "PowerPoint (.pptx)",
+    formatClass: "p",
+    hasPhoto: false,
+    desc: "Colonne vert olive, poste recherché, icônes contact/profil et section compétences."
+  },
+  ...Object.entries(NEW_MODELS).map(([id, m]) => ({ id, title: m.title, formatLabel: "PowerPoint (.pptx)", formatClass: "p", hasPhoto: Boolean(m.photo), desc: m.desc }))
+];
+
+function getGallerySample() {
+  return {
+    nom: S.nom.trim() || "Camille Exemple",
+    poste: S.poste.trim() || "Assistante administrative",
+    adresse: S.adresse.trim() || "Quartier Exemple, Libreville",
+    tel: S.tel.trim() || "+241 00 00 00 00",
+    email: S.email.trim() || "camille@example.com",
+    pnpe: S.pnpe.trim() || "12345-A",
+    photo: S.photo || "",
+    profil: S.profil.trim() || "Assistante administrative organisée et rigoureuse, avec cinq ans d'expérience dans l'accueil, le classement et le suivi des dossiers.",
+    competences: S.competences.trim() || "Accueil physique et téléphonique\nGestion administrative et archivage\nRédaction de courriers et rapports\nPack Office (Word, Excel, PowerPoint)",
+    langues: S.langues.trim() || "Français : langue maternelle\nAnglais : courant",
+    interets: S.interets.trim() || "Lecture\nVie associative\nCuisine",
+    exp: S.exp.some(o => Object.values(o).some(Boolean)) ? S.exp : [
+      { dates: "2023-2026", ent: "Société Exemple", poste: "Assistante administrative", missions: "Accueil des visiteurs et gestion des appels\nRédaction des courriers et comptes rendus\nSuivi des dossiers et des échéances" },
+      { dates: "2021-2023", ent: "Cabinet Démo", poste: "Secrétaire", missions: "Tenue de l'agenda\nClassement et archivage" }
+    ],
+    form: S.form.some(o => Object.values(o).some(Boolean)) ? S.form : [
+      { dates: "2019-2021", etab: "Institut Exemple", dip: "BTS Assistant de direction" },
+      { dates: "2018-2019", etab: "Lycée Démo", dip: "Baccalauréat" }
+    ]
+  };
+}
+
+function renderSvgMarkup(pages) {
+  const p = pages[0] || [];
+  return '<svg viewBox="0 0 595 842">' +
+    p.map(o => {
+      const op = o.ph ? ' opacity=".45"' : "";
+      if (o.r) return `<rect x="${o.r[0]}" y="${o.r[1]}" width="${o.r[2]}" height="${o.r[3]}" fill="${o.c}"${op}/>`;
+      if (o.rc) return `<rect x="${o.rc[0]}" y="${o.rc[1]}" width="${o.rc[2]}" height="${o.rc[3]}" rx="1.5" fill="${o.c}" stroke="${o.stroke}" stroke-width="${o.lw}"/>`;
+      if (o.rs) return `<rect x="${o.rs[0]}" y="${o.rs[1]}" width="${o.rs[2]}" height="${o.rs[3]}" fill="none" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.ln) return `<line x1="${o.ln[0]}" y1="${o.ln[1]}" x2="${o.ln[2]}" y2="${o.ln[3]}" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.e) return `<ellipse cx="${o.e[0]}" cy="${o.e[1]}" rx="${o.e[2]}" ry="${o.e[3]}" fill="${o.c}"/>`;
+      if (o.ec) return `<ellipse cx="${o.ec[0]}" cy="${o.ec[1]}" rx="${o.ec[2]}" ry="${o.ec[3]}" fill="none" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.arc) return `<path d="${arcPath(...o.arc)}" fill="none" stroke="${o.c}" stroke-width="${o.lw}" stroke-linecap="round"/>`;
+      if ("img" in o) return o.img && o.img.startsWith("data:image/") ? `<image href="${esc(o.img).replace(/"/g, "")}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="none"/>` : "";
+      return `<text xml:space="preserve" x="${o.x}" y="${o.y}" font-family="Helvetica,Arial,sans-serif" font-size="${o.sz}" font-weight="${o.b ? 700 : 400}" fill="${o.c}" textLength="${o.w}" lengthAdjust="spacingAndGlyphs"${op}>${esc(o.t)}</text>` +
+        (o.u ? `<rect x="${o.x}" y="${o.y + 2}" width="${o.w}" height="1" fill="${o.c}"/>` : "");
+    }).join("") +
+    "</svg>";
+}
+
+function renderTemplatePreviewSvg(tplId) {
+  const prevS = S;
+  S = Object.assign(blank(), getGallerySample(), { tpl: tplId });
+  let res;
+  try { res = fit(); } finally { S = prevS; }
+  return renderSvgMarkup(res.P);
+}
+
+function openZoomModal(tpl) {
+  $("zoomTitle").textContent = tpl.title + " — " + tpl.formatLabel;
+  $("zoomContent").innerHTML = renderTemplatePreviewSvg(tpl.id);
+  const useBtn = $("zoomUse");
+  useBtn.className = "btn p";
+  useBtn.textContent = S.tpl === tpl.id ? "Utiliser ce modèle (sélectionné)" : "Utiliser ce modèle";
+  useBtn.onclick = () => {
+    setTemplate(tpl.id);
+    $("zoomModal").classList.remove("open");
+    goTo(2, 1);
+  };
+  $("zoomModal").classList.add("open");
+}
+$("zoomClose").onclick = () => $("zoomModal").classList.remove("open");
+$("zoomModal").onclick = e => { if (e.target === $("zoomModal")) $("zoomModal").classList.remove("open"); };
+
+function renderModelStep(F) {
+  // Bannière de marque Chronos Services (Guide de marque p.14)
+  const banner = el("div", F, null, "brand-banner");
+  const copy = el("div", banner, null, "brand-banner-copy");
+  el("h3", copy, "Votre CV, prêt à convaincre.");
+  el("p", copy, "Choisissez votre modèle Word ou PowerPoint, remplissez vos informations et téléchargez en haute qualité A4.");
+
+  // Barre de filtres simple, prête pour l'ajout de futurs modèles
+  const bar = el("div", F, null, "tpl-filters");
+  [
+    ["all", "Tous (" + TEMPLATE_CATALOG.length + ")"],
+    ["docx", "Word (.docx)"],
+    ["pptx", "PowerPoint (.pptx)"],
+    ["photo", "Avec photo"]
+  ].forEach(([val, label]) => {
+    const b = el("button", bar, label, "tpl-chip" + (tplFilter === val ? " on" : ""));
+    b.type = "button";
+    b.onclick = () => { tplFilter = val; form(); };
+  });
+
+  const grid = el("div", F, null, "tpl-gallery");
+  const filtered = TEMPLATE_CATALOG.filter(t => {
+    if (tplFilter === "docx") return t.formatClass === "w";
+    if (tplFilter === "pptx") return t.formatClass === "p";
+    if (tplFilter === "photo") return t.hasPhoto;
+    return true;
+  });
+
+  filtered.forEach(tpl => {
+    const isSel = S.tpl === tpl.id;
+    const card = el("div", grid, null, "tpl-card" + (isSel ? " on" : ""));
+    card.dataset.tpl = tpl.id;
+
+    const prev = el("div", card, null, "tpl-preview");
+    prev.innerHTML = renderTemplatePreviewSvg(tpl.id);
+
+    const zoom = el("button", prev, "Agrandir", "tpl-zoom");
+    zoom.type = "button";
+    zoom.onclick = e => { e.stopPropagation(); openZoomModal(tpl); };
+
+    const body = el("div", card, null, "tpl-body");
+    const meta = el("div", body, null, "tpl-meta");
+    const mh = el("div", meta, null, "tpl-meta-head");
+    el("strong", mh, tpl.title);
+    el("span", mh, tpl.formatLabel, "tpl-badge-top " + tpl.formatClass);
+    el("span", meta, tpl.desc, "tpl-desc");
+
+    const act = el("div", body, null, "tpl-actions");
+    const useBtn = el("button", act, isSel ? "✓ Sélectionné — Continuer" : "Utiliser ce modèle", "btn " + (isSel ? "p" : "soft"));
+    useBtn.type = "button";
+    useBtn.onclick = e => {
+      e.stopPropagation();
+      setTemplate(tpl.id);
+      goTo(2, 1);
+    };
+
+    card.onclick = () => {
+      setTemplate(tpl.id);
+    };
+  });
+}
+
+function renderFinalizeStep(F) {
+  const ul = el("ul", F, null, "fin-list");
+  STEPS.filter(s => !s.isImport).forEach((s, idx) => {
+    const li = el("li", ul);
+    const done = sectionDone(s.id);
+    const left = el("span", li, null, "fin-left");
+    el("span", left, done ? "✓" : String(idx + 1), "fin-dot" + (done ? " ok" : ""));
+    el("span", left, s.label);
+    const right = el("span", li, null, "fin-right");
+    el("span", right, done ? "Rempli" : s.id === "extra" ? "Facultatif" : "À compléter", done ? "fin-ok" : "fin-miss");
+    const editBtn = el("button", right, "Modifier", "link-blue");
+    editBtn.type = "button";
+    editBtn.onclick = () => goTo(2, idx + 1);
+  });
+
+  const info = el("div", F, null, "imp-status ok");
+  info.textContent = "Modèle actif : " + tplName() + (isPptTpl() ? " (PowerPoint .pptx)" : " (Word .docx)") + ". ";
+  const ch = el("button", info, "Changer de modèle", "link-blue");
+  ch.type = "button";
+  ch.onclick = () => goTo(1);
+
+  const dlRow = el("div", F, null, "fin-dl");
+  const isOlive = isPptTpl();
+  const bPdf = el("button", dlRow, "Télécharger PDF", "btn p");
+  bPdf.type = "button";
+  bPdf.onclick = () => $("pdf").click();
+
+  const bEd = el("button", dlRow, isOlive ? "Télécharger PowerPoint (.pptx)" : "Télécharger Word (.docx)", "btn o");
+  bEd.type = "button";
+  bEd.onclick = () => $("editable").click();
+}
+
+/* ===========================================================
+   Composants de formulaire modernes (Coordonnées / Dates / Éditeur)
+   =========================================================== */
+function makeToggle(labelText, checked, onChange) {
+  const lb = el("label", null, null, "toggle-wrap");
+  const inp = el("input", lb);
+  inp.type = "checkbox";
+  inp.checked = Boolean(checked);
+  el("span", lb, null, "toggle-track");
+  el("span", lb, labelText);
+  inp.onchange = () => onChange(inp.checked);
+  return lb;
+}
+
+function makeRichEditor(parent, obj, key, cfg) {
+  const histKey = cfg.histKey;
+  if (!edHistory[histKey]) edHistory[histKey] = { stack: [obj[key] || ""], idx: 0 };
+  const H = edHistory[histKey];
+  const pushHist = val => {
+    if (H.stack[H.idx] === val) return;
+    H.stack = H.stack.slice(0, H.idx + 1);
+    H.stack.push(val);
+    if (H.stack.length > 40) H.stack.shift();
+    H.idx = H.stack.length - 1;
+  };
+
+  const lb = el("label", parent, null, "wide");
+  const row = el("span", lb, null, "lbl-row");
+  el("span", row, cfg.label);
+  addPill(row, cfg.pill);
+
+  const wrap = el("div", lb, null, "ed-wrap");
+  const bar = el("div", wrap, null, "ed-bar");
+  const tools = el("div", bar, null, "ed-tools");
+
+  const ta = el("textarea", null);
+  ta.placeholder = cfg.placeholder || "";
+  ta.value = obj[key] || "";
+  if (cfg.minH) ta.style.minHeight = cfg.minH + "px";
+
+  const updateMeta = () => {
+    const val = obj[key] || "";
+    const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+    const lines = rows(val).length;
+    metaEl.textContent = cfg.countMode === "words"
+      ? `${words} mot${words > 1 ? "s" : ""}${cfg.hint ? " · " + cfg.hint : ""}`
+      : `${lines} ligne${lines > 1 ? "s" : ""}${cfg.hint ? " · " + cfg.hint : ""}`;
+    undoBtn.disabled = H.idx <= 0;
+    redoBtn.disabled = H.idx >= H.stack.length - 1;
+  };
+
+  const applyVal = (v, record = true) => {
+    obj[key] = v;
+    ta.value = v;
+    if (record) pushHist(v);
+    save(); draw(); updateProgress(); renderStepper(); updateMeta();
+  };
+
+  const bulBtn = el("button", tools, "• Puce", "ed-btn");
+  bulBtn.type = "button";
+  bulBtn.title = "Ajouter une puce sur la ligne";
+  bulBtn.onclick = () => {
+    const s = ta.selectionStart ?? ta.value.length;
+    const e = ta.selectionEnd ?? ta.value.length;
+    const v = ta.value;
+    if (s === e) {
+      const prefix = (s > 0 && v[s - 1] !== "\n") ? "\n• " : "• ";
+      applyVal(v.slice(0, s) + prefix + v.slice(e));
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = s + prefix.length;
+    } else {
+      const sel = v.slice(s, e).split("\n").map(l => l.trim() ? (l.trimStart().startsWith("•") ? l : "• " + l.trimStart()) : l).join("\n");
+      applyVal(v.slice(0, s) + sel + v.slice(e));
+    }
+  };
+
+  const cleanBtn = el("button", tools, "Nettoyer", "ed-btn");
+  cleanBtn.type = "button";
+  cleanBtn.title = "Nettoyer les espaces multiples et lignes vides";
+  cleanBtn.onclick = () => {
+    const cleaned = (obj[key] || "").split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+    applyVal(cleaned);
+  };
+
+  el("span", tools, null, "ed-sep");
+
+  const undoBtn = el("button", tools, "↩", "ed-btn");
+  undoBtn.type = "button";
+  undoBtn.title = "Annuler";
+  undoBtn.onclick = () => { if (H.idx > 0) { H.idx--; applyVal(H.stack[H.idx], false); } };
+
+  const redoBtn = el("button", tools, "↪", "ed-btn");
+  redoBtn.type = "button";
+  redoBtn.title = "Rétablir";
+  redoBtn.onclick = () => { if (H.idx < H.stack.length - 1) { H.idx++; applyVal(H.stack[H.idx], false); } };
+
+  const aiBtn = el("button", bar, "✨ Suggestions IA", "ed-ai");
+  aiBtn.type = "button";
+  aiBtn.onclick = async () => {
+    const current = (obj[key] || "").trim();
+    const target = current ? "improve" : cfg.aiTarget;
+    aiBtn.disabled = true;
+    aiBtn.textContent = "Rédaction…";
+    edNotes[histKey] = null;
+    try {
+      const res = await fetch("/.netlify/functions/extract-cv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "suggest", target, context: cfg.getContext ? cfg.getContext() : "", current })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || `Serveur IA indisponible (${res.status})`);
+      if (j.suggestion) {
+        applyVal(j.suggestion);
+        edNotes[histKey] = { kind: "ok", text: `Proposition générée (${j.model || serverInfo.model}). Relisez ou cliquez sur ↩ pour annuler.` };
+      }
+    } catch (err) {
+      if (!current && cfg.fallbackSample) {
+        applyVal(cfg.fallbackSample);
+        edNotes[histKey] = { kind: "", text: "Mode local sans clé Groq : un exemple type a été inséré. Personnalisez-le (ou déployez sur Netlify pour l'IA)." };
+      } else {
+        edNotes[histKey] = { kind: "err", text: serverInfo.reachable ? (err.message || "Erreur IA.") : "IA Groq disponible après déploiement Netlify (GROQ_API_KEY)." };
+      }
+    } finally {
+      aiBtn.disabled = false;
+      aiBtn.textContent = "✨ Suggestions IA";
+      renderNote();
+    }
+  };
+
+  wrap.append(ta);
+
+  const foot = el("div", wrap, null, "ed-foot");
+  const metaEl = el("span", foot, "");
+  el("span", foot, "Texte compatible PDF, Word & PowerPoint");
+
+  const noteHost = el("div", wrap, null);
+  const renderNote = () => {
+    noteHost.textContent = "";
+    const n = edNotes[histKey];
+    if (n) el("div", noteHost, n.text, "ed-msg" + (n.kind ? " " + n.kind : ""));
+  };
+  renderNote();
+
+  let histTimer = null;
+  ta.oninput = () => {
+    obj[key] = ta.value;
+    save(); draw(); updateProgress(); renderStepper(); updateMeta();
+    clearTimeout(histTimer);
+    histTimer = setTimeout(() => { pushHist(ta.value); updateMeta(); }, 400);
+  };
+  updateMeta();
+}
+
+function renderDateControls(parent, obj, currentLabel, onChange) {
+  const wrap = el("div", parent, null, "wide");
+  const row = el("div", wrap, null, "date-grid");
+
+  const makeSelectPair = (labelText, mKey, yKey, disabled) => {
+    const lb = el("label", row, labelText);
+    const pair = el("div", lb, null, "date-pair");
+    const sm = el("select", pair);
+    sm.disabled = disabled;
+    MONTHS.forEach(([v, t]) => { const opt = el("option", sm, t); opt.value = v; if ((obj[mKey] || "") === v) opt.selected = true; });
+    const sy = el("select", pair);
+    sy.disabled = disabled;
+    YEARS.forEach(y => { const opt = el("option", sy, y || "Année"); opt.value = y; if ((obj[yKey] || "") === y) opt.selected = true; });
+    sm.onchange = () => { obj[mKey] = sm.value; syncEntryDates(obj); onChange(); };
+    sy.onchange = () => { obj[yKey] = sy.value; syncEntryDates(obj); onChange(); };
+  };
+
+  makeSelectPair("Date de début", "dStartM", "dStartY", false);
+  makeSelectPair("Date de fin", "dEndM", "dEndY", Boolean(obj.current));
+
+  const tgRow = el("div", wrap, null, "row left");
+  tgRow.style.marginTop = "10px";
+  tgRow.append(makeToggle(currentLabel, obj.current, checked => {
+    obj.current = checked;
+    syncEntryDates(obj);
+    onChange(true);
+  }));
+  const previewDates = formatPeriod(obj);
+  if (previewDates) {
+    el("span", tgRow, "Affiché : " + previewDates, "pill p");
+  }
+}
+
+function renderCoordStep(F) {
+  const top = el("div", F, null, "id-top");
+
+  // Colonne photo carrée cliquable
+  const photoCol = el("div", top);
+  const tile = el("label", photoCol, null, "photo-tile");
+  tile.title = "Ajouter ou remplacer la photo";
+  if (S.photo) {
+    const im = el("img", tile);
+    im.src = S.photo;
+    im.alt = "Photo du CV";
+  } else {
+    const ic = document.createElement("div");
+    ic.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    tile.append(ic);
+    el("span", tile, "Photo");
+  }
+  const fi = el("input", tile);
+  fi.type = "file"; fi.accept = "image/*"; fi.id = "photo";
+  fi.onchange = () => loadPhoto(fi.files[0]);
+
+  if (S.photo) {
+    const pa = el("div", photoCol, null, "photo-acts");
+    const rm = el("button", pa, "Retirer", "del");
+    rm.type = "button";
+    rm.onclick = () => { S.photo = ""; save(); form(); draw(); };
+  } else {
+    const pa = el("div", photoCol, null, "photo-acts");
+    el("span", pa, "Modèles avec photo", "pill w");
+  }
+
+  // Prénom / Nom / Poste recherché
+  const idf = el("div", top, null, "id-fields");
+  const mkInput = (parent, val, label, ph, type, cls, onInput, extraRight) => {
+    const lb = el("label", parent, null, cls || "");
+    if (extraRight) {
+      const hdr = el("div", lb, null, "poste-hdr");
+      el("span", hdr, label);
+      hdr.append(extraRight);
+    } else {
+      el("span", lb, label);
+    }
+    const i = el("input", lb);
+    i.type = type || "text";
+    i.placeholder = ph || "";
+    i.value = val || "";
+    i.oninput = () => onInput(i.value);
+    return i;
+  };
+
+  mkInput(idf, S.prenom, "Prénom", "Ex. Camille", "text", "", v => { S.prenom = v; syncFullName(); save(); draw(); updateProgress(); renderStepper(); });
+  mkInput(idf, S.nomFamille, "Nom de famille", "Ex. Exemple", "text", "", v => { S.nomFamille = v; syncFullName(); save(); draw(); updateProgress(); renderStepper(); });
+
+  const posteToggle = makeToggle("En titre du CV", S.showPosteTitle !== false, checked => {
+    S.showPosteTitle = checked; save(); draw();
+  });
+  mkInput(idf, S.poste, "Emploi recherché", "Ex. Assistante administrative", "text", "span2", v => { S.poste = v; save(); draw(); updateProgress(); }, posteToggle);
+
+  const g = el("div", F, null, "grid");
+  field(g, S, ["email", "Adresse e-mail", "email", ""], "email");
+  field(g, S, ["tel", "Numéro de téléphone", "tel", ""], "tel");
+  const addrLb = el("label", g, null, "wide");
+  el("span", addrLb, "Adresse");
+  const addrIn = el("input", addrLb);
+  addrIn.placeholder = "Ex. Quartier Exemple, Libreville";
+  addrIn.value = S.adresse || "";
+  addrIn.oninput = () => { S.adresse = addrIn.value; save(); draw(); updateProgress(); };
+  field(g, S, ["pnpe", "N° PNPE (facultatif)", "text", "w"], "pnpe");
+}
+
+function renderEntryTabs(F, list, idx, labelPrefix, onSelect, onAdd, onDelete, onMove) {
+  const bar = el("div", F, null, "entry-tabs-bar");
+  const tabsList = el("div", bar, null, "entry-tabs-list");
+  list.forEach((_, n) => {
+    const t = el("button", tabsList, null, "entry-tab" + (n === idx ? " on" : ""));
+    t.type = "button";
+    el("span", t, `${labelPrefix} ${n + 1}`);
+    if (list.length > 1) {
+      const x = el("span", t, "×", "x-del");
+      x.title = "Supprimer cette entrée";
+      x.onclick = e => { e.stopPropagation(); onDelete(n); };
+    }
+    t.onclick = () => onSelect(n);
+  });
+
+  const tools = el("div", bar, null, "entry-tabs-tools");
+  const up = el("button", tools, "↑", "ico-btn");
+  up.type = "button"; up.title = "Monter"; up.disabled = idx <= 0;
+  up.onclick = () => onMove(-1);
+
+  const dn = el("button", tools, "↓", "ico-btn");
+  dn.type = "button"; dn.title = "Descendre"; dn.disabled = idx >= list.length - 1;
+  dn.onclick = () => onMove(1);
+
+  const add = el("button", tools, "+", "ico-btn add");
+  add.type = "button"; add.title = "Ajouter une entrée";
+  add.onclick = onAdd;
+}
+
+function renderExpStep(F) {
+  if (expIdx >= S.exp.length) expIdx = Math.max(0, S.exp.length - 1);
+  const o = S.exp[expIdx];
+
+  renderEntryTabs(
+    F, S.exp, expIdx, "Expérience",
+    n => { expIdx = n; form(); },
+    () => { S.exp.push({}); expIdx = S.exp.length - 1; save(); form(); draw(); },
+    n => {
+      S.exp.splice(n, 1);
+      if (!S.exp.length) S.exp.push({});
+      expIdx = Math.min(expIdx, S.exp.length - 1);
+      save(); form(); draw(); updateProgress(); renderStepper();
+    },
+    delta => {
+      const target = expIdx + delta;
+      if (target < 0 || target >= S.exp.length) return;
+      [S.exp[expIdx], S.exp[target]] = [S.exp[target], S.exp[expIdx]];
+      expIdx = target;
+      save(); form(); draw();
+    }
+  );
+
+  const g = el("div", F, null, "grid");
+  const pLb = el("label", g, "Poste occupé *", "wide");
+  const pIn = el("input", pLb);
+  pIn.placeholder = "Ex. Assistante administrative";
+  pIn.value = o.poste || "";
+  pIn.oninput = () => { o.poste = pIn.value; save(); draw(); updateProgress(); renderStepper(); };
+
+  field(g, o, ["ent", "Nom de l'entreprise", "text", ""], "expEnt" + expIdx);
+  field(g, o, ["lieu", "Lieu / Ville", "text", ""], "expLieu" + expIdx);
+
+  renderDateControls(g, o, "Je suis toujours en poste", rerender => {
+    save(); draw(); updateProgress(); renderStepper();
+    if (rerender) form();
+  });
+
+  makeRichEditor(g, o, "missions", {
+    label: "Description des missions",
+    histKey: "exp_" + expIdx,
+    aiTarget: "missions",
+    countMode: "lines",
+    hint: "une mission par ligne",
+    placeholder: "Ex. Accueil des visiteurs et gestion des appels\nSuivi des dossiers et des échéances",
+    getContext: () => `Poste : ${o.poste || ""}\nEntreprise : ${o.ent || ""}\nVille : ${o.lieu || ""}`,
+    fallbackSample: "Accueil des visiteurs et gestion des appels téléphoniques\nRédaction des courriers, devis et comptes rendus\nClassement, archivage et suivi des dossiers clients"
+  });
+}
+
+function renderFormStep(F) {
+  const lvlLb = el("label", F, "1. Plus haut niveau de diplôme (facultatif)", "wide");
+  lvlLb.style.marginBottom = "14px";
+  const lvlSel = el("select", lvlLb);
+  lvlSel.style.marginTop = "4px";
+  DIPLOMA_LEVELS.forEach(v => {
+    const opt = el("option", lvlSel, v || "Choisissez un niveau");
+    opt.value = v;
+    if ((S.niveauDiplome || "") === v) opt.selected = true;
+  });
+  lvlSel.onchange = () => { S.niveauDiplome = lvlSel.value; save(); };
+
+  if (formIdx >= S.form.length) formIdx = Math.max(0, S.form.length - 1);
+  const o = S.form[formIdx];
+
+  renderEntryTabs(
+    F, S.form, formIdx, "Formation",
+    n => { formIdx = n; form(); },
+    () => { S.form.push({}); formIdx = S.form.length - 1; save(); form(); draw(); },
+    n => {
+      S.form.splice(n, 1);
+      if (!S.form.length) S.form.push({});
+      formIdx = Math.min(formIdx, S.form.length - 1);
+      save(); form(); draw(); updateProgress(); renderStepper();
+    },
+    delta => {
+      const target = formIdx + delta;
+      if (target < 0 || target >= S.form.length) return;
+      [S.form[formIdx], S.form[target]] = [S.form[target], S.form[formIdx]];
+      formIdx = target;
+      save(); form(); draw();
+    }
+  );
+
+  const g = el("div", F, null, "grid");
+  const dLb = el("label", g, "Intitulé du diplôme / formation *", "wide");
+  const dIn = el("input", dLb);
+  dIn.placeholder = "Ex. BTS Assistant de direction";
+  dIn.value = o.dip || "";
+  dIn.oninput = () => { o.dip = dIn.value; save(); draw(); updateProgress(); renderStepper(); };
+
+  field(g, o, ["etab", "Nom de l'établissement", "text", ""], "formEtab" + formIdx);
+  field(g, o, ["lieu", "Lieu de la formation", "text", ""], "formLieu" + formIdx);
+
+  renderDateControls(g, o, "Formation en cours", rerender => {
+    save(); draw(); updateProgress(); renderStepper();
+    if (rerender) form();
+  });
+
+  makeRichEditor(g, o, "desc", {
+    label: "Description / Mention (facultatif)",
+    histKey: "form_" + formIdx,
+    aiTarget: "formation",
+    minH: 78,
+    countMode: "lines",
+    hint: "court et pertinent",
+    placeholder: "Ex. Mention Bien · Gestion administrative, comptabilité et bureautique",
+    getContext: () => `Diplôme : ${o.dip || ""}\nÉtablissement : ${o.etab || ""}\nNiveau : ${S.niveauDiplome || ""}`,
+    fallbackSample: "Spécialité gestion administrative, rédaction professionnelle et outils bureautiques"
+  });
+}
+
+function form() {
+  document.body.dataset.stage = String(stage);
+  renderStepper();
+  syncDockState(document.body.dataset.v || "form");
+  const F = $("fields");
+  F.textContent = "";
+  const scp = $("stepCountPill");
+
+  if (stage === 1) {
+    $("stepKicker").textContent = "Étape 1 sur 3";
+    $("stepTitle").textContent = "Sélectionner un modèle de CV";
+    $("stepDesc").textContent = "Vos informations sont conservées si vous changez de modèle plus tard.";
+    if (scp) scp.textContent = TEMPLATE_CATALOG.length + " modèles";
+    renderModelStep(F);
+    $("stepNav").style.display = "flex";
+    $("prev").disabled = true;
+    $("next").textContent = "Continuer →";
+    return;
+  }
+
+  if (stage === 3) {
+    $("stepKicker").textContent = "Étape 3 sur 3";
+    $("stepTitle").textContent = "Finaliser et télécharger";
+    $("stepDesc").textContent = "Vérifiez votre CV sur l'aperçu A4, puis téléchargez le PDF et le fichier modifiable.";
+    if (scp) scp.textContent = calcProgress() + " % complété";
+    renderFinalizeStep(F);
+    $("stepNav").style.display = "flex";
+    $("prev").disabled = false;
+    $("next").textContent = "Voir l'aperçu →";
+    return;
+  }
+
+  const s = STEPS[step];
+  $("stepKicker").textContent = "Étape 2 sur 3 · Créer mon CV";
+  $("stepTitle").textContent = s.label;
+  $("stepDesc").textContent = s.desc || "";
+  if (scp) scp.textContent = s.isImport ? "Import rapide" : `Rubrique ${step} / ${STEPS.length - 1}`;
+
+  if (s.isImport) {
+    renderImportPanel(F);
+    $("stepNav").style.display = "none";
+    return;
+  }
+
+  $("stepNav").style.display = "flex";
+  if (s.id === "coord") {
+    renderCoordStep(F);
+  } else if (s.id === "exp") {
+    renderExpStep(F);
+  } else if (s.id === "form") {
+    renderFormStep(F);
+  } else if (s.id === "extra") {
+    renderExtraStep(F);
+  } else if (s.id === "profil") {
+    const g = el("div", F, null, "grid");
+    makeRichEditor(g, S, "profil", {
+      label: "Présentation professionnelle",
+      histKey: "profil_main",
+      aiTarget: "profil",
+      minH: 130,
+      countMode: "words",
+      hint: "idéal : 30–60 mots",
+      placeholder: "Commencez à rédiger la présentation de votre profil ou cliquez sur ✨ Suggestions IA…",
+      getContext: () => `Nom : ${S.nom}\nPoste recherché : ${S.poste}\nCompétences : ${S.competences}\nExpériences : ${S.exp.map(o => `${o.poste || ""} chez ${o.ent || ""}`).filter(Boolean).join(", ")}`,
+      fallbackSample: "Professionnel(le) organisé(e) et rigoureux(se), doté(e) d'une solide expérience dans le suivi des dossiers et la relation client. À la recherche d'un poste où mettre à profit mon sens du service et mon efficacité."
+    });
+  } else {
+    const g = el("div", F, null, "grid");
+    s.fields.forEach(f => field(g, S, f, f[0]));
+  }
+
+  $("prev").disabled = step <= 1;
+  $("next").textContent = step === STEPS.length - 1 ? "Finaliser mon CV →" : "Suivant →";
+}
+
+function loadPhoto(file) {
+  if (!file) return;
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = 448; c.height = 488;
+    const x = c.getContext("2d");
+    x.beginPath(); x.ellipse(224, 244, 224, 244, 0, 0, 7); x.clip();
+    const k = Math.max(448 / im.width, 488 / im.height);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 448, 488);
+    x.drawImage(im, (448 - im.width * k) / 2, (488 - im.height * k) * 0.3, im.width * k, im.height * k);
+    S.photo = c.toDataURL("image/png");
+    URL.revokeObjectURL(u);
+    save(); form(); draw();
+  };
+  im.onerror = () => { $("msg").textContent = "Image illisible : choisissez un fichier JPG ou PNG."; };
+  im.src = u;
+}
+
+/* ===========================================================
+   Moteurs de mise en page partagés (aperçu SVG + PDF jsPDF)
+   =========================================================== */
+const meas = new jspdf.jsPDF({ unit: "pt", format: "a4" });
+const clean = t => (t || "").replace(/[\u2018\u2019]/g, "'").replace(/[^\n\x20-\x7e\u00a0-\u00ff\u0152\u0153\u2013\u2014\u2022\u2026\u20ac]/g, "");
+const rows = v => (v || "").split("\n").map(x => x.replace(/^\s*[-•*]\s*/, "").trim()).filter(Boolean);
+const widCache = new Map();
+const wid = (t, sz, b) => {
+  const key = (b ? 1 : 0) + "|" + sz + "|" + t;
+  let w = widCache.get(key);
+  if (w === undefined) {
+    meas.setFont("helvetica", b ? "bold" : "normal"); meas.setFontSize(sz); w = meas.getTextWidth(t);
+    if (widCache.size > 20000) widCache.clear();
+    widCache.set(key, w);
+  }
+  return w;
+};
+
+function wrap(t, sz, b, max) {
+  const out = [];
+  for (const para of clean(t).split("\n")) {
+    if (!para.trim()) continue;
+    let line = "";
+    for (let w of para.trim().split(/\s+/)) {
+      while (wid(w, sz, b) > max) {
+        let n = w.length - 1;
+        while (n > 1 && wid(w.slice(0, n), sz, b) > max) n--;
+        if (line) { out.push(line); line = ""; }
+        out.push(w.slice(0, n));
+        w = w.slice(n);
+      }
+      const c = line ? line + " " + w : w;
+      if (wid(c, sz, b) > max) { out.push(line); line = w; } else line = c;
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+/* Modèle 1 — Bleu classique (Word) */
+function layoutBlue(k) {
+  const P = [[]], C = "#00b0f0", K = "#111111";
+  let pg = 0, y = 0;
+  const base = p => p.push({ r: [9, 0, 162, 842], c: "#f2f2f2" }, { r: [9, 807, 163, 35], c: C });
+  base(P[0]);
+  const T = (t, x, yy, sz, o = {}) => P[o.pg ?? pg].push({ t, x, y: yy, sz, b: o.b, c: o.c || K, w: wid(t, sz, o.b), u: o.u, ph: o.ph });
+
+  P[0].push({ r: [9, 0, 162, 80], c: C }, { e: [90, 80, 81, 82], c: C });
+  const ns = 13 * Math.max(k, 0.88);
+  let nl = wrap(S.nom.toUpperCase(), ns, 1, 146), ph = !nl.length;
+  if (ph) nl = ["NOM ET PRÉNOM"];
+  nl.slice(0, 3).forEach((l, i, a) => T(l, 90 - wid(l, ns, 1) / 2, (a.length > 2 ? 34 : 46) + i * 16, ns, { b: 1, c: "#ffffff", ph, pg: 0 }));
+  P[0].push({ e: [77, 152, 56, 62], c: "#ffffff" }, { img: S.photo || silOval, x: 21, y: 90, w: 112, h: 124, ph: !S.photo });
+
+  let sy = 240;
+  const fs = 9 * k, lh = 11.6 * k;
+  const stitle = t => { T(t, 9, sy, 11.5 * k, { b: 1, c: C, u: 1, pg: 0 }); sy += 15 * k; };
+  const lines = (v, dots, b) => {
+    let a = wrap(v, fs, b, 152), p = !a.length;
+    if (p) a = [dots];
+    a.forEach(l => { T(l, 9, sy, fs, { b, ph: p, pg: 0 }); sy += lh; });
+  };
+  stitle("INFORMATIONS"); stitle("PERSONNELLES"); sy += 10 * k;
+  [["Adresse :", S.adresse], ["Numéro de téléphone :", S.tel], ["E-mail :", S.email], ["N° PNPE :", S.pnpe]].forEach(([l, v], i) => {
+    if (i === 3 && !v) return;
+    T(l, 9, sy, fs, { b: 1, pg: 0 }); sy += lh;
+    lines(v, "............................."); sy += 4 * k;
+  });
+  orderOf("side").forEach((key, i) => {
+    sy = Math.max(sy + (i ? 30 : 22) * k, i ? 575 : 500);
+    if (S.hidden?.[key]) return;
+    if (key === "lang") { stitle("LANGUES"); lines(S.langues, "Français : Langue maternelle"); }
+    else { stitle("CENTRES D'INTÉRÊT"); lines(S.interets, "............................"); }
+  });
+
+  const X = 180, W = 390;
+  const need = h => { if (y + h > 806) { P.push([]); pg++; base(P[pg]); y = 48; } };
+  const title = t => { need(48 * k); T(t, X, y, 11.5 * k, { b: 1, c: C, u: 1 }); y += 20 * k; };
+  const para = (t, o = {}, x = X) => {
+    const sz = o.sz || 9.5 * k;
+    wrap(t, sz, o.b, X + W - x).forEach(l => { need(12.5 * k); T(l, x, y, sz, o); y += 12.5 * k; });
+  };
+
+  const ex = S.exp.filter(o => Object.values(o).some(Boolean)), noE = !ex.length;
+  const fo = S.form.filter(o => Object.values(o).some(Boolean)), noF = !fo.length;
+  const blocks = {
+    profil: () => {
+      title("PROFIL");
+      if (S.profil.trim()) para(S.profil);
+      else para("Quelques lignes sur votre parcours et vos objectifs.", { ph: 1 });
+    },
+    exp: () => {
+  title("EXPÉRIENCES PROFESSIONNELLES");
+  (noE ? [{}, {}, {}] : ex).forEach(o => {
+    need(52 * k);
+    para([o.dates, [(o.ent || "").toUpperCase(), o.lieu || ""].filter(Boolean).join(" — ")].filter(Boolean).join("  |  ") || "20XX-20XX  |  NOM DE L'ENTREPRISE", { ph: noE });
+    if (o.poste || noE) para(o.poste || "Poste occupé ...................................", { b: 1, ph: noE });
+    const m = (o.missions || (noE ? "...........................................\n................................" : "")).split("\n").filter(v => v.trim());
+    m.forEach(v => { need(12.5 * k); P[pg].push({ r: [X + 22, y - 5, 3, 3], c: K, ph: noE }); para(v.replace(/^\s*[-•*]\s*/, ""), { ph: noE }, X + 32); });
+    y += 10 * k;
+  });
+    },
+    form: () => {
+  title("FORMATIONS");
+  (noF ? [{}, {}, {}] : fo).forEach(o => {
+    need(30 * k);
+    para([o.dates, [o.etab, o.lieu].filter(Boolean).join(" — ")].filter(Boolean).join("  |  ") || "20XX-20XX  |  Nom de l'établissement", { ph: noF });
+    if (o.dip || noF) para(o.dip || "Nom du diplôme / Formation", { b: 1, ph: noF });
+    if (o.desc) rows(o.desc).forEach(line => para(line, { sz: 8.8 * k, c: "#444444" }));
+    y += 9 * k;
+  });
+    }
+  };
+  y = 50;
+  let n = 0, prev = "";
+  orderOf("main", (S.placed || []).map(s => "x:" + s.titre)).forEach(key => {
+    if (S.hidden?.[key]) return;
+    if (n) y += (n === 1 ? 18 : 14) * k;
+    if (n === 1) y = Math.max(y, 160);
+    if (key === "form" && prev === "exp" && noE && !pg) y = Math.max(y, 560);
+    if (blocks[key]) blocks[key]();
+    else {
+      const s = S.placed.find(v => "x:" + v.titre === key);
+      need(34 * k); title(s.titre.toUpperCase());
+      s.items.forEach(i => { need(12.5 * k); P[pg].push({ r: [X + 22, y - 5, 3, 3], c: K }); para(i.t, {}, X + 32); });
+    }
+    n++; prev = key;
+  });
+  return { P, sy, end: y };
+}
+
+/* Modèle 2 — Vert olive (PowerPoint) */
+function drawContactIcon(p, cx, cy, r) {
+  // Cercle extérieur blanc + ordinateur portable + petite bulle
+  p.push({ ec: [cx, cy, r, r], c: "#ffffff", lw: 1.2 });
+  p.push({ rs: [cx - 9, cy - 4.5, 18, 11.5], c: "#ffffff", lw: 1.1 });
+  p.push({ ln: [cx - 12, cy + 8.5, cx + 12, cy + 8.5], c: "#ffffff", lw: 1.3 });
+  p.push({ rc: [cx - 1, cy - 9, 13, 8], c: "#405135", stroke: "#ffffff", lw: 1.0 });
+  p.push({ e: [cx + 2.5, cy - 5, 1, 1], c: "#ffffff" });
+  p.push({ e: [cx + 5.5, cy - 5, 1, 1], c: "#ffffff" });
+  p.push({ e: [cx + 8.5, cy - 5, 1, 1], c: "#ffffff" });
+}
+function drawProfileIcon(p, cx, cy) {
+  // Tête + épaules en contour blanc
+  p.push({ ec: [cx, cy - 8.5, 7.5, 7.5], c: "#ffffff", lw: 1.4 });
+  p.push({ arc: [cx, cy + 16, 17, 17, Math.PI * 1.15, Math.PI * 1.85], c: "#ffffff", lw: 1.4 });
+}
+
+function layoutOlive(k) {
+  const P = [[]], SIDE = "#405135", ACC = "#435429", K = "#1f2421", MUT = "#555555";
+  let pg = 0, y = 0;
+  const base = p => p.push({ r: [0, 0, 219, 842], c: SIDE });
+  base(P[0]);
+  const T = (t, x, yy, sz, o = {}) => P[o.pg ?? pg].push({ t, x, y: yy, sz, b: o.b, c: o.c || K, w: wid(t, sz, o.b), u: o.u, ph: o.ph });
+  const centerX = 109.5;
+
+  // En-tête nom + poste recherché
+  const ns = 14 * Math.max(k, 0.86);
+  let nl = wrap(S.nom.toUpperCase(), ns, 0, 170), phN = !nl.length;
+  if (phN) nl = ["NOM", "PRÉNOM"];
+  let hy = 38;
+  nl.slice(0, 3).forEach(l => {
+    T(l, centerX - wid(l, ns, 0) / 2, hy, ns, { c: "#ffffff", ph: phN, pg: 0 });
+    hy += ns * 1.25;
+  });
+  hy += 6;
+  const ps = 15.5 * Math.max(k, 0.84);
+  if (S.showPosteTitle !== false) {
+    let pl = wrap(S.poste, ps, 1, 178), phP = !pl.length;
+    if (phP) pl = ["Poste recherché"];
+    pl.slice(0, 2).forEach(l => {
+      T(l, centerX - wid(l, ps, 1) / 2, hy, ps, { b: 1, c: "#ffffff", ph: phP, pg: 0 });
+      hy += ps * 1.22;
+    });
+  }
+
+  // Ligne de séparation 1 + icône contact + coordonnées
+  const div1 = Math.max(112, hy + 4);
+  P[0].push({ ln: [35, div1, 184, div1], c: "#ffffff", lw: 0.75 });
+  drawContactIcon(P[0], centerX, div1 + 42, 20);
+
+  let sy = div1 + 88;
+  const cfs = 10.5 * k, clh = 13.8 * k;
+  const sCenter = (val, placeholder) => {
+    let ls = wrap(val, cfs, 0, 168), p = !ls.length;
+    if (p) ls = [placeholder];
+    ls.forEach(l => { T(l, centerX - wid(l, cfs, 0) / 2, sy, cfs, { c: "#ffffff", ph: p, pg: 0 }); sy += clh; });
+    sy += 9 * k;
+  };
+  sCenter(S.tel, "Contact");
+  sCenter(S.email, "Adresse e-mail");
+  sCenter(S.adresse, "Adresse");
+
+  // Ligne de séparation 2 + icône profil + profil
+  const div2 = Math.max(312, sy + 10);
+  P[0].push({ ln: [35, div2, 184, div2], c: "#ffffff", lw: 0.75 });
+  drawProfileIcon(P[0], centerX, div2 + 48);
+  sy = div2 + 96;
+  const pt = "PROFIL";
+  T(pt, centerX - wid(pt, 12 * k, 1) / 2, sy, 12 * k, { b: 1, c: "#ffffff", pg: 0 });
+  sy += 24 * k;
+  const pfs = 10.2 * k, plh = 13.5 * k;
+  let prLines = wrap(S.profil, pfs, 0, 160), phPr = !prLines.length;
+  if (phPr) prLines = wrap("Décrivez en quelques lignes vos compétences clés pour le poste et vos objectifs de carrière.", pfs, 0, 160);
+  prLines.forEach(l => { T(l, centerX - wid(l, pfs, 0) / 2, sy, pfs, { c: "#ffffff", ph: phPr, pg: 0 }); sy += plh; });
+
+  // Colonne principale droite
+  const X = 237, W = 335;
+  const need = h => { if (y + h > 808) { P.push([]); pg++; base(P[pg]); y = 46; } };
+  const title = t => { need(36 * k); T(t, X, y, 12 * k, { b: 1, c: ACC, u: 1 }); y += 20 * k; };
+  const para = (t, o = {}, x = X) => {
+    const sz = o.sz || 10.2 * k, lh = sz * 1.32;
+    wrap(t, sz, o.b, X + W - x).forEach(l => { need(lh); T(l, x, y, sz, o); y += lh; });
+  };
+
+  const comp = rows(S.competences), noC = !comp.length;
+  const ex = S.exp.filter(o => Object.values(o).some(Boolean)), noE = !ex.length;
+  const fo = S.form.filter(o => Object.values(o).some(Boolean)), noF = !fo.length;
+  const blocks = {
+    comp: () => {
+  title("COMPÉTENCES");
+  (noC ? ["...................................", "...................", "..............................", "........................"] : comp).forEach(v => {
+    need(13.5 * k);
+    P[pg].push({ r: [X + 2, y - 5.2, 2.8, 2.8], c: K, ph: noC });
+    para(v, { sz: 10 * k, ph: noC }, X + 14);
+  });
+    },
+    exp: () => {
+  title("EXPÉRIENCES PROFESSIONNELLES");
+  (noE ? [{}, {}, {}, {}] : ex).forEach(o => {
+    need(56 * k);
+    para([o.dates, [(o.ent || "").toUpperCase(), o.lieu || ""].filter(Boolean).join(" — ")].filter(Boolean).join(" | ") || "20xx-20xx | SOCIÉTÉ", { sz: 10.3 * k, ph: noE });
+    if (o.poste || noE) para((o.poste || "TITRE DU POSTE").toUpperCase(), { sz: 10.3 * k, b: 1, c: ACC, ph: noE });
+    const m = (o.missions || (noE ? "......................................\n.........................\n..............................." : "")).split("\n").filter(v => v.trim());
+    m.forEach(v => {
+      need(13.5 * k);
+      P[pg].push({ r: [X + 2, y - 5.2, 2.8, 2.8], c: K, ph: noE });
+      para(v.replace(/^\s*[-•*]\s*/, ""), { sz: 10 * k, ph: noE }, X + 14);
+    });
+    y += 12 * k;
+  });
+    },
+    form: () => {
+  title("FORMATIONS");
+  (noF ? [{}, {}, {}, {}] : fo).forEach(o => {
+    need(32 * k);
+    const sz = 10.3 * k, dt = o.dates || "20xx-20xx", dp = (o.dip || "DIPLÔME").toUpperCase();
+    const x1 = X, w1 = wid(dt + " ", sz, 1), w2 = wid("| ", sz, 0);
+    T(dt + " ", x1, y, sz, { b: 1, c: ACC, ph: noF });
+    T("| ", x1 + w1, y, sz, { c: MUT, ph: noF });
+    wrap(dp, sz, 1, Math.max(60, W - w1 - w2)).forEach((l, idx) => {
+      if (idx === 0) T(l, x1 + w1 + w2, y, sz, { b: 1, c: ACC, ph: noF });
+      else { y += sz * 1.3; need(sz * 1.3); T(l, X, y, sz, { b: 1, c: ACC, ph: noF }); }
+    });
+    y += sz * 1.32;
+    if (o.etab || o.lieu || noF) para([o.etab, o.lieu].filter(Boolean).join(" — ") || "Établissement.", { sz: 10 * k, c: MUT, ph: noF });
+    if (o.desc) rows(o.desc).forEach(line => para(line, { sz: 9.2 * k, c: "#666666" }));
+    y += 10 * k;
+  });
+    }
+  };
+  y = 44;
+  const at = {};
+  let n = 0, prev = "";
+  orderOf("main", (S.placed || []).map(s => "x:" + s.titre)).forEach(key => {
+    if (S.hidden?.[key]) return;
+    if (n) y += 20 * k;
+    if (n === 1 && prev === "comp" && noC) y = Math.max(y, 176);
+    if (key === "form" && prev === "exp" && noE && !pg) y = Math.max(y, 600);
+    const start = y;
+    if (blocks[key]) blocks[key]();
+    else {
+      const s = S.placed.find(v => "x:" + v.titre === key);
+      need(34 * k); title(s.titre.toUpperCase());
+      s.items.forEach(i => { need(13.5 * k); P[pg].push({ r: [X + 2, y - 5.2, 2.8, 2.8], c: K }); para(i.t, { sz: 10 * k }, X + 14); });
+    }
+    at[key] = [start, y - start];
+    n++; prev = key;
+  });
+
+  return { P, sy, at, end: y };
+}
+
+function fit() {
+  if (NEW_MODELS[S.tpl]) return layoutNew(S.tpl);
+  const fn = S.tpl === "olive" ? layoutOlive : layoutBlue;
+  let r, k;
+  for (k of [1, 0.96, 0.92, 0.88, 0.84, 0.8]) {
+    r = fn(k);
+    if (r.P.length === 1 && r.sy < 804) break;
+  }
+  r.k = k;
+  r.over = [...(r.P.length > 1 ? ["main"] : []), ...(r.sy >= 804 ? ["side"] : [])];
+  return r;
+}
+
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function arcPath(cx, cy, rx, ry, a1, a2) {
+  const x1 = cx + rx * Math.cos(a1), y1 = cy + ry * Math.sin(a1);
+  const x2 = cx + rx * Math.cos(a2), y2 = cy + ry * Math.sin(a2);
+  const large = Math.abs(a2 - a1) > Math.PI ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rx} ${ry} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
+function draw() {
+  const plan = makePlan(), r = plan.r;
+  $("pages").innerHTML = r.P.concat(typeof extraPages === "function" ? extraPages() : []).map(p =>
+    '<svg viewBox="0 0 595 842">' +
+    p.map(o => {
+      const op = o.ph ? ' opacity=".45"' : "";
+      if (o.r) return `<rect x="${o.r[0]}" y="${o.r[1]}" width="${o.r[2]}" height="${o.r[3]}" fill="${o.c}"${op}/>`;
+      if (o.rc) return `<rect x="${o.rc[0]}" y="${o.rc[1]}" width="${o.rc[2]}" height="${o.rc[3]}" rx="1.5" fill="${o.c}" stroke="${o.stroke}" stroke-width="${o.lw}"/>`;
+      if (o.rs) return `<rect x="${o.rs[0]}" y="${o.rs[1]}" width="${o.rs[2]}" height="${o.rs[3]}" fill="none" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.ln) return `<line x1="${o.ln[0]}" y1="${o.ln[1]}" x2="${o.ln[2]}" y2="${o.ln[3]}" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.e) return `<ellipse cx="${o.e[0]}" cy="${o.e[1]}" rx="${o.e[2]}" ry="${o.e[3]}" fill="${o.c}"/>`;
+      if (o.ec) return `<ellipse cx="${o.ec[0]}" cy="${o.ec[1]}" rx="${o.ec[2]}" ry="${o.ec[3]}" fill="none" stroke="${o.c}" stroke-width="${o.lw}"/>`;
+      if (o.arc) return `<path d="${arcPath(...o.arc)}" fill="none" stroke="${o.c}" stroke-width="${o.lw}" stroke-linecap="round"/>`;
+      if ("img" in o) return o.img && o.img.startsWith("data:image/") ? `<image href="${esc(o.img).replace(/"/g, "")}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="none"/>` : "";
+      return `<text xml:space="preserve" x="${o.x}" y="${o.y}" font-family="Helvetica,Arial,sans-serif" font-size="${o.sz}" font-weight="${o.b ? 700 : 400}" fill="${o.c}" textLength="${o.w}" lengthAdjust="spacingAndGlyphs"${op}>${esc(o.t)}</text>` +
+        (o.u ? `<rect x="${o.x}" y="${o.y + 2}" width="${o.w}" height="1" fill="${o.c}"/>` : "");
+    }).join("") +
+    "</svg>"
+  ).join("");
+
+  const msg = $("msg");
+  if (plan.stuck.length) {
+    msg.className = "warn";
+    msg.textContent = "Un élément ne tient pas dans ce modèle : raccourcissez le nom, le poste, les coordonnées ou la ligne la plus longue.";
+  } else if (plan.continued) {
+    msg.className = "warn";
+    msg.textContent = "Texte trop long pour la première page : la suite figure sur la page suivante.";
+  } else {
+    msg.className = "";
+    msg.textContent = "Les textes en gris clair sont des repères : ils n'apparaissent pas dans le PDF.";
+  }
+}
+
+function pdfArc(d, cx, cy, rx, ry, a1, a2) {
+  const steps = 20;
+  for (let i = 0; i < steps; i++) {
+    const t0 = a1 + (a2 - a1) * (i / steps);
+    const t1 = a1 + (a2 - a1) * ((i + 1) / steps);
+    d.line(cx + rx * Math.cos(t0), cy + ry * Math.sin(t0), cx + rx * Math.cos(t1), cy + ry * Math.sin(t1));
+  }
+}
+
+function makePdf() {
+  const d = new jspdf.jsPDF({ unit: "pt", format: "a4", compress: true });
+  makePlan().r.P.concat(extraPages()).forEach((p, n) => {
+    n && d.addPage();
+    p.forEach(o => {
+      if (o.ph && !("img" in o)) return;
+      if (o.r) { d.setFillColor(o.c); d.rect(...o.r, "F"); }
+      else if (o.rc) { d.setFillColor(o.c); d.setDrawColor(o.stroke); d.setLineWidth(o.lw); d.roundedRect(...o.rc, 1.5, 1.5, "FD"); }
+      else if (o.rs) { d.setDrawColor(o.c); d.setLineWidth(o.lw); d.rect(...o.rs, "S"); }
+      else if (o.ln) { d.setDrawColor(o.c); d.setLineWidth(o.lw); d.line(...o.ln); }
+      else if (o.e) { d.setFillColor(o.c); d.ellipse(...o.e, "F"); }
+      else if (o.ec) { d.setDrawColor(o.c); d.setLineWidth(o.lw); d.ellipse(...o.ec, "S"); }
+      else if (o.arc) { d.setDrawColor(o.c); d.setLineWidth(o.lw); pdfArc(d, ...o.arc); }
+      else if ("img" in o) { if (o.img) d.addImage(o.img, "PNG", o.x, o.y, o.w, o.h); }
+      else {
+        d.setFont("helvetica", o.b ? "bold" : "normal");
+        d.setFontSize(o.sz);
+        d.setTextColor(o.c);
+        d.text(o.t, o.x, o.y);
+        if (o.u) { d.setFillColor(o.c); d.rect(o.x, o.y + 2, o.w, 1, "F"); }
+      }
+    });
+  });
+  return d;
+}
+
+/* ===========================================================
+   Export Word (Modèle 1 : remplissage du .docx original)
+   =========================================================== */
+const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const wels = (n, t) => [...n.getElementsByTagNameNS(WNS, t)];
+
+function wpar(tpl, text, rpr, k) {
+  const p = tpl.cloneNode(true), d = p.ownerDocument;
+  const base = rpr || wels(p, "r").find(r => wels(r, "t").length)?.getElementsByTagNameNS(WNS, "rPr")[0];
+  [...p.childNodes].forEach(c => { if (c.localName !== "pPr") p.removeChild(c); });
+  const r = d.createElementNS(WNS, "w:r");
+  if (base) r.append(base.cloneNode(true));
+  const t = d.createElementNS(WNS, "w:t");
+  t.setAttribute("xml:space", "preserve");
+  t.textContent = String(text || "").replace(/[\x00-\x08\x0b-\x1f]/g, "");
+  r.append(t); p.append(r);
+  if (k < 1) ["sz", "szCs"].forEach(n => wels(p, n).forEach(e => e.setAttributeNS(WNS, "w:val", Math.round(e.getAttributeNS(WNS, "val") * k))));
+  return p;
+}
+
+/* Impose au paragraphe le corps et l'interligne (en points) de l'aperçu, pour que rien ne soit coupé */
+function tight(p, size, line, before = 0) {
+  const d = p.ownerDocument, make = n => d.createElementNS(WNS, "w:" + n), set = (e, n, v) => e.setAttributeNS(WNS, "w:" + n, v);
+  let pPr = [...p.children].find(c => c.localName === "pPr");
+  if (!pPr) { pPr = make("pPr"); p.prepend(pPr); }
+  [...pPr.children].filter(c => c.localName === "spacing").forEach(c => c.remove());
+  const sp = make("spacing");
+  set(sp, "before", Math.round(before * 20)); set(sp, "after", 0); set(sp, "line", Math.round(line * 20)); set(sp, "lineRule", "exact");
+  pPr.insertBefore(sp, [...pPr.children].find(c => ["ind", "contextualSpacing", "jc", "rPr"].includes(c.localName)) || null);
+  wels(p, "r").concat(wels(pPr, "rPr")).forEach(r => ["sz", "szCs"].forEach(n => wels(r, n).forEach(e => set(e, "val", Math.round(size * 2)))));
+  wels(p, "r").forEach(r => {
+    let rPr = [...r.children].find(c => c.localName === "rPr");
+    if (!rPr) { rPr = make("rPr"); r.prepend(rPr); }
+    if (!wels(rPr, "sz").length) { const e = make("sz"); set(e, "val", Math.round(size * 2)); rPr.append(e); }
+  });
+  return p;
+}
+
+function fillDocxMain(box, k) {
+  const p = [...box.children], rp = wels(p[6], "r")[0]?.getElementsByTagNameNS(WNS, "rPr")[0];
+  const gap = (h = 10) => tight(p[11].cloneNode(true), 4, h * k);
+  const body = (tpl, t, rpr) => tight(wpar(tpl, t, rpr, 1), 9.5 * k, 12.5 * k);
+  const title = (tpl, t) => tight(t ? wpar(tpl, t, null, 1) : tpl.cloneNode(true), 11.5 * k, 20 * k);
+  const blocks = {
+    profil: () => [title(p[0]), ...rows(S.profil).map(t => body(p[1], t, rp))],
+    exp: () => {
+      const out = [title(p[5])];
+      S.exp.filter(o => Object.values(o).some(Boolean)).forEach((o, i) => {
+        if (i) out.push(gap());
+        const h = [o.dates, [(o.ent || "").toUpperCase(), o.lieu || ""].filter(Boolean).join(" — ")].filter(Boolean).join(" | ");
+        if (h) out.push(body(p[6], h));
+        if (o.poste) out.push(body(p[7], o.poste));
+        rows(o.missions).forEach(m => out.push(body(p[8], m)));
+      });
+      return out;
+    },
+    form: () => {
+      const out = [title(p[35])];
+      S.form.filter(o => Object.values(o).some(Boolean)).forEach((o, i) => {
+        if (i) out.push(gap(9));
+        const h = [o.dates, [o.etab, o.lieu].filter(Boolean).join(" — ")].filter(Boolean).join("  |  ");
+        if (h) out.push(body(p[36], h));
+        if (o.dip) out.push(body(p[37], o.dip));
+        rows(o.desc).forEach(d => out.push(body(p[36], d)));
+      });
+      return out;
+    }
+  };
+  const out = [];
+  orderOf("main", (S.placed || []).map(s => "x:" + s.titre)).forEach(key => {
+    if (S.hidden?.[key]) return;
+    if (out.length) out.push(gap(16));
+    if (blocks[key]) out.push(...blocks[key]());
+    else {
+      const s = S.placed.find(v => "x:" + v.titre === key);
+      out.push(title(p[35], s.titre.toUpperCase()), ...s.items.map(i => body(p[8], i.t)));
+    }
+  });
+  box.replaceChildren(...out);
+}
+
+/* Colonne de gauche : un champ vide reste vide (aucun texte d'exemple du modèle) */
+function fillDocxSide(box, k) {
+  const p = [...box.children], out = [p[0], p[1]];
+  const line = (tpl, t) => tight(wpar(tpl, t, null, 1), 9 * k, 11.6 * k);
+  const val = (label, v, a) => { out.push(tight(p[label], 9 * k, 11.6 * k, 4 * k), line(p[a], v)); };
+  val(2, S.adresse, 3);
+  val(5, S.tel, 6);
+  val(8, S.email, 9);
+  out.push(p[11]);
+  if (S.pnpe) val(12, S.pnpe, 13);
+  out.push(...p.slice(14, 18));
+  orderOf("side").forEach((key, i) => {
+    if (i) out.push(p[21].cloneNode(true), p[22].cloneNode(true));
+    if (S.hidden?.[key]) return;
+    const [head, tpl, value] = key === "lang" ? [p[18], p[19], S.langues] : [p[23], p[24], S.interets];
+    out.push(tight(head, 11.5 * k, 15 * k), ...rows(value).map(t => line(tpl, t)));
+  });
+  box.replaceChildren(...out, ...p.slice(27));
+}
+
+async function makeDocx() {
+  const z = await JSZip.loadAsync(TPL_DOCX_1, { base64: true });
+  const x = new DOMParser().parseFromString(await z.file("word/document.xml").async("string"), "application/xml");
+  const k = fit().k;
+  wels(x, "txbxContent").forEach(box => {
+    const t = box.textContent;
+    if (t.includes("PROFIL")) fillDocxMain(box, k);
+    else if (t.includes("LANGUES")) fillDocxSide(box, k);
+    else if (t.includes("PRENOM")) {
+      const p = box.children[0];
+      box.replaceChildren(wpar(p, S.nom.trim().toUpperCase(), null, 1));
+    }
+  });
+  z.file("word/document.xml", new XMLSerializer().serializeToString(x));
+  if (S.photo) {
+    const im = new Image(); im.src = S.photo; await im.decode();
+    const c = document.createElement("canvas"); c.width = c.height = 498;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 498, 498);
+    g.drawImage(im, 0, 0, 498, 498);
+    z.file("word/media/image1.jpeg", c.toDataURL("image/jpeg", 0.92).split(",")[1], { base64: true });
+  }
+  return z.generateAsync({ type: "blob", compression: "DEFLATE" });
+}
+
+/* ===========================================================
+   Export PowerPoint (Modèle 2 : remplissage du .pptx original)
+   =========================================================== */
+const PNS = "http://schemas.openxmlformats.org/presentationml/2006/main";
+const ANS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+
+function makeARun(doc, rPrTpl, text, k) {
+  const r = doc.createElementNS(ANS, "a:r");
+  const rPr = rPrTpl ? rPrTpl.cloneNode(true) : doc.createElementNS(ANS, "a:rPr");
+  if (k && k < 1 && rPr.hasAttribute("sz")) {
+    rPr.setAttribute("sz", String(Math.round(parseInt(rPr.getAttribute("sz"), 10) * k)));
+  }
+  r.append(rPr);
+  const t = doc.createElementNS(ANS, "a:t");
+  t.textContent = String(text || "").replace(/[\x00-\x08\x0b-\x1f]/g, "");
+  r.append(t);
+  return r;
+}
+
+function makeAPara(doc, pPrTpl, runs) {
+  const p = doc.createElementNS(ANS, "a:p");
+  if (pPrTpl) p.append(pPrTpl.cloneNode(true));
+  runs.forEach(r => p.append(r));
+  return p;
+}
+
+function makeEmptyAPara(doc, pPrTpl) {
+  const p = doc.createElementNS(ANS, "a:p");
+  if (pPrTpl) p.append(pPrTpl.cloneNode(true));
+  p.append(doc.createElementNS(ANS, "a:endParaRPr"));
+  return p;
+}
+
+function replaceTxBodyParas(txBody, newParas) {
+  const keep = [...txBody.children].filter(c => c.localName === "bodyPr" || c.localName === "lstStyle");
+  txBody.replaceChildren(...keep, ...newParas);
+}
+
+function findSpById(xml, id) {
+  return [...xml.getElementsByTagNameNS(PNS, "sp")].find(sp => {
+    const c = sp.getElementsByTagNameNS(PNS, "cNvPr")[0];
+    return c && c.getAttribute("id") === String(id);
+  });
+}
+
+async function makePptx() {
+  const z = await JSZip.loadAsync(TPL_PPTX_2, { base64: true });
+  const xml = new DOMParser().parseFromString(await z.file("ppt/slides/slide1.xml").async("string"), "application/xml");
+  const lay = fit(), k = lay.k;
+
+  // 1) Titre (id=2) : NOM PRENOM + Poste recherché
+  const spTitle = findSpById(xml, 2);
+  if (spTitle) {
+    const tx = spTitle.getElementsByTagNameNS(PNS, "txBody")[0];
+    const oldP = tx.getElementsByTagNameNS(ANS, "p")[0];
+    const oldRuns = oldP ? [...oldP.getElementsByTagNameNS(ANS, "r")] : [];
+    const rPrNom = oldRuns[0]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const rPrPoste = oldRuns[oldRuns.length - 1]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const pPrCtr = xml.createElementNS(ANS, "a:pPr");
+    pPrCtr.setAttribute("algn", "ctr");
+    const nomLines = rows(S.nom.toUpperCase());
+    const nomText = nomLines.length ? nomLines : [""];
+    const paras = nomText.map(l => makeAPara(xml, pPrCtr, [makeARun(xml, rPrNom, l, k)]));
+    paras.push(makeEmptyAPara(xml, pPrCtr));
+    paras.push(makeAPara(xml, pPrCtr, [makeARun(xml, rPrPoste, S.showPosteTitle === false ? "" : S.poste.trim(), k)]));
+    replaceTxBodyParas(tx, paras);
+  }
+
+  // 2) Coordonnées (id=24)
+  const spContact = findSpById(xml, 24);
+  if (spContact) {
+    const tx = spContact.getElementsByTagNameNS(PNS, "txBody")[0];
+    const ps = [...tx.getElementsByTagNameNS(ANS, "p")];
+    const pPr = ps[0]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPr = ps[0]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const paras = [
+      makeAPara(xml, pPr, [makeARun(xml, rPr, S.tel.trim(), k)]),
+      makeEmptyAPara(xml, pPr),
+      makeAPara(xml, pPr, [makeARun(xml, rPr, S.email.trim(), k)]),
+      makeEmptyAPara(xml, pPr),
+      makeAPara(xml, pPr, [makeARun(xml, rPr, S.adresse.trim(), k)])
+    ];
+    replaceTxBodyParas(tx, paras);
+  }
+
+  // 3) Profil (id=9)
+  const spProfil = findSpById(xml, 9);
+  if (spProfil) {
+    const tx = spProfil.getElementsByTagNameNS(PNS, "txBody")[0];
+    const p0 = tx.getElementsByTagNameNS(ANS, "p")[0];
+    const pPr = p0?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPr = p0?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const lines = rows(S.profil);
+    const paras = (lines.length ? lines : [""]).map(l => makeAPara(xml, pPr, [makeARun(xml, rPr, l, k)]));
+    replaceTxBodyParas(tx, paras);
+  }
+
+  // 4) Compétences (id=3)
+  const spComp = findSpById(xml, 3);
+  if (spComp) {
+    const tx = spComp.getElementsByTagNameNS(PNS, "txBody")[0];
+    const p0 = tx.getElementsByTagNameNS(ANS, "p")[0];
+    const pPr = p0?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPr = p0?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const comp = rows(S.competences);
+    replaceTxBodyParas(tx, comp.length ? comp.map(c => makeAPara(xml, pPr, [makeARun(xml, rPr, c, k)])) : [makeEmptyAPara(xml)]);
+  }
+
+  // 5) Expériences (id=38)
+  const spExp = findSpById(xml, 38);
+  if (spExp) {
+    const tx = spExp.getElementsByTagNameNS(PNS, "txBody")[0];
+    const ps = [...tx.getElementsByTagNameNS(ANS, "p")];
+    const pPrNorm = ps[0]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPrDate = ps[0]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const pPrTitle = ps[1]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPrTitle = ps[1]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const pPrBul = ps[2]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPrBul = ps[2]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const ex = S.exp.filter(o => Object.values(o).some(Boolean));
+    {
+      const out = [];
+      ex.forEach((o, idx) => {
+        const hdr = [o.dates, [(o.ent || "").toUpperCase(), o.lieu || ""].filter(Boolean).join(" — ")].filter(Boolean).join(" | ");
+        if (hdr) out.push(makeAPara(xml, pPrNorm, [makeARun(xml, rPrDate, hdr, k)]));
+        if (o.poste) out.push(makeAPara(xml, pPrTitle, [makeARun(xml, rPrTitle, o.poste.toUpperCase(), k)]));
+        rows(o.missions).forEach(m => out.push(makeAPara(xml, pPrBul, [makeARun(xml, rPrBul, m, k)])));
+        if (idx < ex.length - 1) out.push(makeEmptyAPara(xml, pPrNorm));
+      });
+      replaceTxBodyParas(tx, out.length ? out : [makeEmptyAPara(xml)]);
+    }
+  }
+
+  // 6) Formations (id=39)
+  const spForm = findSpById(xml, 39);
+  if (spForm) {
+    const tx = spForm.getElementsByTagNameNS(PNS, "txBody")[0];
+    const ps = [...tx.getElementsByTagNameNS(ANS, "p")];
+    const pPrHdr = ps[0]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const hdrRuns = ps[0] ? [...ps[0].getElementsByTagNameNS(ANS, "r")] : [];
+    const rPrDate = hdrRuns[0]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const rPrSep = hdrRuns[1]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const rPrDip = hdrRuns[2]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const pPrEtab = ps[1]?.getElementsByTagNameNS(ANS, "pPr")[0];
+    const rPrEtab = ps[1]?.getElementsByTagNameNS(ANS, "rPr")[0];
+    const fo = S.form.filter(o => Object.values(o).some(Boolean));
+    {
+      const out = [];
+      fo.forEach((o, idx) => {
+        const runs = [];
+        if (o.dates) runs.push(makeARun(xml, rPrDate, o.dates + (o.dip ? " " : ""), k));
+        if (o.dates && o.dip) runs.push(makeARun(xml, rPrSep, "| ", k));
+        if (o.dip) runs.push(makeARun(xml, rPrDip, o.dip.toUpperCase(), k));
+        if (runs.length) out.push(makeAPara(xml, pPrHdr, runs));
+        if (o.etab || o.lieu) out.push(makeAPara(xml, pPrEtab, [makeARun(xml, rPrEtab, [o.etab, o.lieu].filter(Boolean).join(" — "), k)]));
+        rows(o.desc).forEach(d => out.push(makeAPara(xml, pPrEtab, [makeARun(xml, rPrEtab, d, Math.min(k, 0.92))])));
+        if (idx < fo.length - 1) out.push(makeEmptyAPara(xml, pPrEtab));
+      });
+      replaceTxBodyParas(tx, out.length ? out : [makeEmptyAPara(xml)]);
+    }
+  }
+
+  const spacing = (sp, size, line) => {
+    if (!sp) return;
+    [...sp.getElementsByTagNameNS(ANS, "p")].forEach(p => {
+      let pPr = [...p.children].find(c => c.localName === "pPr");
+      if (!pPr) { pPr = xml.createElementNS(ANS, "a:pPr"); p.prepend(pPr); }
+      [...pPr.children].filter(c => ["lnSpc", "spcBef", "spcAft"].includes(c.localName)).forEach(c => c.remove());
+      const make = (name, inner, v) => { const e = xml.createElementNS(ANS, "a:" + name), i = xml.createElementNS(ANS, "a:" + inner); i.setAttribute("val", String(Math.round(v))); e.append(i); return e; };
+      pPr.prepend(make("lnSpc", "spcPts", line * k * 100), make("spcBef", "spcPts", 0), make("spcAft", "spcPts", 0));
+      ["rPr", "endParaRPr"].forEach(n => [...p.getElementsByTagNameNS(ANS, n)].forEach(r => r.setAttribute("sz", String(Math.round(size * k * 100)))));
+    });
+    ["normAutofit", "spAutoFit"].forEach(n => [...sp.getElementsByTagNameNS(ANS, n)].forEach(e => e.remove()));
+  };
+  /* en-tête et coordonnées : ancrés en haut, pour que le nom ne sorte pas de la page */
+  [2, 24].forEach(id => findSpById(xml, id)?.getElementsByTagNameNS(ANS, "bodyPr")[0]?.setAttribute("anchor", "t"));
+  spacing(findSpById(xml, 24), 10.5, 13.8);
+  /* interligne vide entre le nom et le poste : réduit, pour que le poste reste au-dessus du filet */
+  findSpById(xml, 2)?.getElementsByTagNameNS(ANS, "endParaRPr")[0]?.setAttribute("sz", "500");
+  [[3, 10, 13.2], [38, 10, 13.3], [39, 10, 13.3], [9, 10.2, 13.5]].forEach(([id, size, line]) => spacing(findSpById(xml, id), size, line));
+
+  // 7) Titres et blocs placés comme dans l'aperçu (ordre choisi, courtes rubriques)
+  const shape = id => findSpById(xml, id);
+  const place = (sp, y, h) => {
+    const off = sp.getElementsByTagNameNS(ANS, "off")[0], ext = sp.getElementsByTagNameNS(ANS, "ext");
+    const size = [...ext].find(e => e.hasAttribute("cx"));
+    off.setAttribute("y", Math.round(y * 12700));
+    if (h) size.setAttribute("cy", Math.round(h * 12700));
+  };
+  const titleTpl = shape(64), bodyTpl = shape(39);
+  let nextId = 5000;
+  const copy = sp => {
+    const c = sp.cloneNode(true);
+    c.getElementsByTagNameNS(PNS, "cNvPr")[0].setAttribute("id", String(nextId++));
+    sp.parentNode.append(c);
+    return c;
+  };
+  (S.placed || []).forEach(s => {
+    const pos = lay.at["x:" + s.titre];
+    if (!pos) return;
+    const t = copy(titleTpl), b = copy(bodyTpl);
+    const run = t.getElementsByTagNameNS(ANS, "rPr")[0], pPr = t.getElementsByTagNameNS(ANS, "pPr")[0];
+    replaceTxBodyParas(t.getElementsByTagNameNS(PNS, "txBody")[0], [makeAPara(xml, pPr, [makeARun(xml, run, s.titre.toUpperCase(), k)])]);
+    const bul = shape(3).getElementsByTagNameNS(ANS, "p")[0];
+    const bPr = bul?.getElementsByTagNameNS(ANS, "pPr")[0], rPr = bul?.getElementsByTagNameNS(ANS, "rPr")[0];
+    replaceTxBodyParas(b.getElementsByTagNameNS(PNS, "txBody")[0], s.items.map(i => makeAPara(xml, bPr, [makeARun(xml, rPr, i.t, k)])));
+    spacing(b, 10, 13.2);
+    place(t, pos[0] - 11); place(b, pos[0] + 11, pos[1] - 16);
+  });
+  [["comp", 28, 3], ["exp", 22, 38], ["form", 64, 39]].forEach(([key, titleId, bodyId]) => {
+    const t = shape(titleId), b = shape(bodyId), pos = lay.at[key];
+    if (!t || !b) return;
+    if (!pos) { t.remove(); b.remove(); return; }
+    place(t, pos[0] - 11); place(b, pos[0] + 11, Math.max(20, pos[1] - 16));
+  });
+
+  z.file("ppt/slides/slide1.xml", new XMLSerializer().serializeToString(xml));
+  return z.generateAsync({ type: "blob", compression: "DEFLATE" });
+}
+
+/* Téléchargements */
+let dl = null;
+if (window.claude?.use) claude.use("downloads").then(v => dl = v, () => {});
+const fname = () => "CV_" + (clean(S.nom).trim().replace(/[^\wÀ-ÿ]+/g, "_") || S.tpl);
+
+async function triggerDownload(blob, filename, errMsg) {
+  try {
+    if (dl) await dl.save({ filename, data: blob });
+    else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+  } catch (e) {
+    $("msg").textContent = errMsg;
+    view("view");
+  }
+}
+
+$("editable").onclick = async () => {
+  if (isPptTpl()) {
+    const out = await withPlan(async () => withExtra(NEW_MODELS[S.tpl] ? await makeNewPptx(S.tpl) : await makePptx(), "pptx"));
+    await triggerDownload(out, fname() + ".pptx", "PowerPoint non téléchargé (annulé ou bloqué). Réessayez.");
+  } else {
+    const out = await withPlan(async () => withExtra(await makeDocx(), "docx"));
+    await triggerDownload(out, fname() + ".docx", "Word non téléchargé (annulé ou bloqué). Réessayez.");
+  }
+};
+
+$("pdf").onclick = async () => {
+  const d = makePdf(), name = fname() + ".pdf";
+  try {
+    if (dl) await dl.save({ filename: name, data: d.output("blob") });
+    else d.save(name);
+  } catch (e) {
+    $("msg").textContent = "Téléchargement annulé ou bloqué. Réessayez.";
+    view("view");
+  }
+};
+
+/* Navigation & boutons d'action */
+function view(v) {
+  document.body.dataset.v = v;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === v));
+  syncDockState(v);
+  scrollTo(0, 0);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => view(b.dataset.t));
+$("prev").onclick = () => {
+  if (stage === 3) { goTo(2, STEPS.length - 1); return; }
+  if (stage === 2 && step > 1) { step--; form(); }
+  else if (stage === 2 && step === 1) { goTo(1); }
+};
+$("next").onclick = () => {
+  if (stage === 1) { goTo(2, 1); return; }
+  if (stage === 3) { view("view"); return; }
+  if (step < STEPS.length - 1) { step++; form(); }
+  else goTo(3);
+};
+
+let armedDemo = 0;
+$("demo").onclick = () => {
+  const b = $("demo");
+  if (hasData() && !armedDemo) {
+    armedDemo = 1;
+    b.textContent = "Remplacer ma saisie ?";
+    setTimeout(() => { armedDemo = 0; b.textContent = "Remplir un exemple"; }, 3000);
+    return;
+  }
+  armedDemo = 0;
+  b.textContent = "Remplir un exemple";
+  S = Object.assign(blank(), {
+    tpl: S.tpl,
+    photo: S.photo,
+    prenom: "Camille",
+    nomFamille: "Exemple",
+    nom: "Camille Exemple",
+    poste: "Assistante administrative",
+    showPosteTitle: true,
+    niveauDiplome: "Bac+2 (BTS, DUT)",
+    adresse: "Quartier Exemple, Libreville",
+    tel: "+241 00 00 00 00",
+    email: "camille@example.com",
+    profil: "Assistante administrative organisée et rigoureuse, avec cinq ans d'expérience dans l'accueil, le classement et le suivi des dossiers. Je recherche un poste où mettre à profit mon sens du service.",
+    competences: "Accueil physique et téléphonique\nGestion administrative et archivage\nRédaction de courriers et comptes rendus\nPack Office (Word, Excel, PowerPoint)\nSuivi des échéances et planning",
+    langues: "Français : langue maternelle\nAnglais : courant",
+    interets: "Lecture\nVie associative\nCuisine",
+    exp: [
+      { dates: "Janv. 2023 - Aujourd'hui", dStartM: "01", dStartY: "2023", current: true, ent: "Société Exemple", lieu: "Libreville", poste: "Assistante administrative", missions: "Accueil des visiteurs et gestion des appels\nRédaction des courriers et comptes rendus\nSuivi des dossiers et des échéances" },
+      { dates: "Sept. 2021 - Déc. 2022", dStartM: "09", dStartY: "2021", dEndM: "12", dEndY: "2022", ent: "Cabinet Démo", lieu: "Port-Gentil", poste: "Secrétaire", missions: "Tenue de l'agenda\nClassement et archivage" }
+    ],
+    form: [
+      { dates: "2019 - 2021", dStartY: "2019", dEndY: "2021", etab: "Institut Exemple", lieu: "Libreville", dip: "BTS Assistant de direction", desc: "Mention Bien · Gestion administrative et bureautique" },
+      { dates: "2018 - 2019", dStartY: "2018", dEndY: "2019", etab: "Lycée Démo", lieu: "Libreville", dip: "Baccalauréat" }
+    ]
+  });
+  expIdx = 0; formIdx = 0;
+  save(); form(); draw();
+};
+
+let armedClear = 0;
+$("clear").onclick = () => {
+  const b = $("clear");
+  if (!armedClear) {
+    armedClear = 1;
+    b.textContent = "Confirmer l'effacement ?";
+    setTimeout(() => { armedClear = 0; b.textContent = "Tout effacer"; if ($("sheetClear")) $("sheetClear").textContent = "Tout effacer"; }, 3000);
+    return;
+  }
+  armedClear = 0;
+  b.textContent = "Tout effacer";
+  if ($("sheetClear")) $("sheetClear").textContent = "Tout effacer";
+  const keepTpl = S.tpl;
+  S = blank(); S.tpl = keepTpl;
+  expIdx = 0; formIdx = 0;
+  Object.keys(edHistory).forEach(k => delete edHistory[k]);
+  Object.keys(edNotes).forEach(k => delete edNotes[k]);
+  step = 1;
+  save(); form(); draw();
+};
+
+/* Démarrage + rétrocompatibilité avec localStorage "cvbeta1" */
+function start() {
+  try {
+    const saved = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+    if (saved) load(JSON.parse(saved));
+  } catch (e) {}
+
+  step = 1;
+  stage = 2; // ouvre sur Étape 2 → Coordonnées, avec Étape 1 (Modèle) marquée complétée comme sur la maquette
+  updateTplUI();
+
+  const im = new Image();
+  im.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = 448; c.height = 488;
+    const x = c.getContext("2d");
+    x.beginPath(); x.ellipse(224, 244, 224, 244, 0, 0, 7); x.clip();
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 448, 488);
+    x.drawImage(im, 0, 20, 448, 468);
+    silOval = c.toDataURL("image/png");
+    draw();
+    if (stage === 1) form();
+  };
+  im.src = SIL;
+  preloadBackgrounds(() => draw());
+
+  form();
+  draw();
+  checkServer();
+}
+
+start();
+</script>
+<script src="js/rubriques.js"></script>
+</body>
+</html>
