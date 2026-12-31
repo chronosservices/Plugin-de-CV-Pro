@@ -1,0 +1,12 @@
+# L'application se trouve dans le sous-dossier « app generateur ».
+[build]
+  publish = "app generateur"
+  functions = "app generateur/netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
