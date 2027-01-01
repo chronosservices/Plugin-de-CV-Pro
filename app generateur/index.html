@@ -1048,23 +1048,6 @@ footer.desk-footer .btn{min-width:190px;padding:11px 22px}
   footer.desk-footer .btn{min-width:205px}
 }
 
-/* =========================================================
-   Badge « Propulsé par Netlify » (211 x 64 px, en bas à droite) :
-   quand il est présent, les commandes du bas lui laissent la place.
-   Sans badge, ces règles ne s'appliquent pas.
-   ========================================================= */
-@media(max-width:767px){
-  html:has(#nl-badge-frame) body{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
-  html:has(#nl-badge-frame) .mobile-dock{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
-}
-@media(max-width:1059px){
-  html:has(#nl-badge-frame) .export-sheet{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-  html:has(#nl-badge-frame) aside#sidebar{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-}
-@media(min-width:768px){
-  html:has(#nl-badge-frame) footer.desk-footer{padding-right:222px}
-}
-
 @media(prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
 }
@@ -1268,7 +1251,9 @@ let formIdx = 0;
 const edHistory = {}; // historique annuler/rétablir par champ
 const edNotes = {};   // messages IA par champ
 let silOval = "";
-let importText = "";
+let importText = "";      // texte collé par l'utilisateur
+let importFileText = "";  // texte lu dans le fichier joint
+let importFileName = "";
 let importImageData = "";
 let importImageName = "";
 let importBusy = false;
@@ -1782,6 +1767,8 @@ async function handleImportFile(file) {
   aiResult = null;
   importImageData = "";
   importImageName = "";
+  importFileText = "";
+  importFileName = file.name;
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   try {
     if (file.type.startsWith("image/") || ["jpg", "jpeg", "png", "webp"].includes(ext)) {
@@ -1797,7 +1784,7 @@ async function handleImportFile(file) {
       } else {
         const ocr = await runClientOCR(dataUrl);
         if (ocr) {
-          importText = ocr;
+          importFileText = ocr;
           importNote = `Texte lu depuis « ${file.name} ». Vérifiez puis cliquez sur « Analyser avec l'IA ».`;
           importNoteKind = "ok";
         } else {
@@ -1808,7 +1795,7 @@ async function handleImportFile(file) {
     } else if (ext === "pdf") {
       const txt = await extractPdfText(file);
       if (txt) {
-        importText = txt;
+        importFileText = txt;
         importNote = `Texte extrait de « ${file.name} ». Vérifiez puis cliquez sur « Analyser avec l'IA ».`;
         importNoteKind = "ok";
       } else {
@@ -1816,15 +1803,15 @@ async function handleImportFile(file) {
         importNoteKind = "warn";
       }
     } else if (ext === "docx") {
-      importText = await extractDocxText(file);
+      importFileText = await extractDocxText(file);
       importNote = `Texte extrait de « ${file.name} ».`;
       importNoteKind = "ok";
     } else if (ext === "pptx") {
-      importText = await extractPptxText(file);
+      importFileText = await extractPptxText(file);
       importNote = `Texte extrait de « ${file.name} ».`;
       importNoteKind = "ok";
     } else {
-      importText = await file.text();
+      importFileText = await file.text();
       importNote = `Fichier texte chargé : « ${file.name} ».`;
       importNoteKind = "ok";
     }
@@ -1837,8 +1824,18 @@ async function handleImportFile(file) {
   }
 }
 
+/* L'un, l'autre ou les deux : texte collé et fichier joint sont envoyés ensemble */
+const importSource = () => [importText, importFileText].map(t => t.trim()).filter(Boolean).join("\n\n");
+const canAnalyze = () => !importBusy && Boolean(importSource() || (serverInfo.vision && importImageData));
+
+function removeImportFile() {
+  importFileText = importFileName = importImageData = importImageName = importNote = importNoteKind = "";
+  aiResult = null;
+  form();
+}
+
 async function analyzeWithAI() {
-  if (!importText.trim() && !importImageData) {
+  if (!canAnalyze()) {
     importNote = "Collez un texte ou chargez un fichier/photo avant de lancer l'analyse.";
     importNoteKind = "warn";
     form();
@@ -1854,7 +1851,7 @@ async function analyzeWithAI() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        text: importText,
+        text: importSource(),
         imageDataUrl: serverInfo.vision ? importImageData : "",
         targetModel: S.tpl
       })
@@ -1921,12 +1918,29 @@ function renderImportPanel(F) {
   fi.onchange = () => handleImportFile(fi.files[0]);
   el("small", drop, "Formats pris en charge : Texte (.txt), Word (.docx), PowerPoint (.pptx), PDF (.pdf), Photo/Scan (.jpg, .png, .webp via OCR français).");
 
+  if (importFileName) {
+    const card = el("div", drop, null, "xr-line");
+    el("span", card, "Fichier joint : " + importFileName);
+    const rm = el("button", card, "Retirer", "link-blue");
+    rm.type = "button";
+    rm.disabled = importBusy;
+    rm.onclick = removeImportFile;
+    if (importFileText) {
+      const more = el("details", drop);
+      el("summary", more, "Voir ou corriger le texte lu dans le fichier");
+      const t = el("textarea", more);
+      t.style.minHeight = "135px";
+      t.value = importFileText;
+      t.oninput = () => { importFileText = t.value; go.disabled = !canAnalyze(); };
+    }
+  }
+
   const lb = el("label", box, "Ou coller les informations brutes du client");
   const ta = el("textarea", lb);
   ta.style.minHeight = "135px";
   ta.placeholder = "Ex. message WhatsApp, e-mail ou texte extrait du CV du client…";
   ta.value = importText;
-  ta.oninput = () => { importText = ta.value; };
+  ta.oninput = () => { importText = ta.value; go.disabled = !canAnalyze(); };
 
   if (importNote) {
     const m = el("div", box, importNote, "imp-status" + (importNoteKind ? " " + importNoteKind : ""));
@@ -1936,7 +1950,7 @@ function renderImportPanel(F) {
   const actions = el("div", box, null, "row left");
   const go = el("button", actions, importBusy ? "Traitement…" : "Analyser avec l'IA", "btn p");
   go.type = "button";
-  go.disabled = importBusy || (!importText.trim() && !importImageData);
+  go.disabled = !canAnalyze();
   go.onclick = analyzeWithAI;
 
   const skip = el("button", actions, "Saisir manuellement", "btn");
@@ -3135,7 +3149,15 @@ async function makeDocx() {
     else if (t.includes("LANGUES")) fillDocxSide(box, k);
     else if (t.includes("PRENOM")) {
       const p = box.children[0];
-      box.replaceChildren(wpar(p, S.nom.trim().toUpperCase(), null, 1));
+      const name = S.nom.trim().toUpperCase();
+      box.replaceChildren(wpar(p, name, null, 1));
+      /* nom sur deux lignes : la zone de texte est agrandie pour ne pas le couper */
+      if (wid(name, 14, true) > 125) {
+        let shape = box;
+        while (shape && !["anchor", "inline"].includes(shape.localName)) shape = shape.parentNode;
+        if (shape) [...shape.getElementsByTagName("*")].filter(e => ["extent", "ext"].includes(e.localName) && e.getAttribute("cy") === "323850").forEach(e => e.setAttribute("cy", "590000"));
+        tight(box.children[0], 13, 16);
+      }
     }
   });
   z.file("word/document.xml", new XMLSerializer().serializeToString(x));
