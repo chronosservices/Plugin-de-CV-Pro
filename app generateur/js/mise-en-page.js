@@ -22,32 +22,76 @@ function orderOf(col, present = []) {
   return [...saved, ...def.filter(k => !saved.includes(k))];
 }
 
-/* Modèles PowerPoint : chaque rubrique de la colonne principale est une bande [clé, haut, bas].
-   Déplacer une rubrique = déplacer la bande avec son décor. */
+/* Modèles PowerPoint : chaque rubrique de la colonne principale est une bande de hauteur variable.
+   a, b : haut et bas d'origine ; off : distance du haut de la bande au texte ; pad : marge sous le texte ;
+   t, u : parties haute et basse du décor qui ne s'étirent pas. */
+const band = (k, a, b, off, pad, o = {}) => Object.assign({ k, a, b, off, pad, t: off - 4, u: 4 }, o);
 const BANDS = {
-  m002: { x0: 235, x1: 999, b: [["comp", 30, 185], ["exp", 185, 600], ["form", 600, 830]] },
-  m005: { x0: 174, x1: 999, b: [["form", 116, 270], ["comp", 270, 436], ["exp", 436, 736], ["lang", 736, 842]] },
-  m007: { x0: 0, x1: 999, b: [["form", 229, 424], ["comp", 424, 557], ["exp", 557, 842]] },
-  m011: { x0: 0, x1: 383, b: [["exp", 118, 548], ["form", 548, 842]] },
-  m034: { x0: 209.5, x1: 999, b: [["profil", 175, 278], ["exp", 278, 595], ["form", 595, 780]] }
+  m002: { x0: 235, x1: 999, b: [band("comp", 30, 185, 40, 16), band("exp", 185, 600, 37, 16), band("form", 600, 830, 42, 4)] },
+  m005: { x0: 174, x1: 999, b: [band("form", 116, 270, 30, 14), band("comp", 270, 436, 37, 24, { t: 44, u: 20 }), band("exp", 436, 736, 40, 14), band("lang", 736, 842, 41, 0, { fixed: 1 })] },
+  m007: { x0: 0, x1: 999, b: [band("profil", 138, 229, 26, 0, { fixed: 1, lead: 1 }), band("form", 229, 424, 31, 14), band("comp", 424, 557, 56, 14, { t: 30 }), band("exp", 557, 842, 33, 4)] },
+  m011: { x0: 0, x1: 383, b: [band("exp", 118, 548, 38, 12), band("form", 548, 842, 47, 8, { t: 40, u: 10 })] },
+  m034: { x0: 209.5, x1: 999, b: [band("profil", 175, 278, 32, 6), band("exp", 278, 595, 31, 8), band("form", 595, 780, 34, 3)] }
 };
 
+/* Profil laissé vide alors que le CV est rempli : on ne lui réserve pas de place */
+const noProfile = () => !S.profil.trim() && S.exp.some(o => Object.values(o).some(Boolean));
+
+/* Chaque rubrique prend la hauteur de son contenu ; la place libre va à celles qui en ont besoin */
 function modelFor(id) {
   const M = NEW_MODELS[id], B = BANDS[id];
-  const order = orderOf("main");
-  let y = B.b[0][1];
-  const moves = {};
-  order.forEach(k => { const [, a, b] = B.b.find(v => v[0] === k); moves[k] = y - a; y += b - a; });
-  const dyAt = (x, yy) => {
-    if (x < B.x0 || x > B.x1) return 0;
-    const band = B.b.find(v => yy >= v[1] && yy < v[2]);
-    return band ? moves[band[0]] : 0;
+  const list = [...B.b.filter(v => v.lead), ...orderOf("main").map(k => B.b.find(v => v.k === k))];
+  const gone = v => Boolean(v) && v.k === "profil" && noProfile();
+  const top = B.b[0].a, bottom = B.b[B.b.length - 1].b, avail = bottom - top;
+  let k, need;
+  for (k of KS) {
+    need = list.map(v => gone(v) ? 0 : v.fixed ? v.b - v.a : v.off + bandContent(id, v, k) + v.pad);
+    if (need.reduce((a, n) => a + n, 0) <= avail) break;
+  }
+  let h = need.slice();
+  const short = [];
+  const spare = avail - need.reduce((a, n) => a + n, 0);
+  if (spare >= 0) {
+    const gap = Math.min(14, spare / list.length);
+    h = need.map((n, i) => list[i].fixed || !n ? n : n + gap);
+  } else {
+    h = need.map((n, i) => Math.min(n, list[i].b - list[i].a));
+    let free = avail - h.reduce((a, n) => a + n, 0);
+    need.forEach((n, i) => { const add = Math.min(free, n - h[i]); h[i] += add; free -= add; });
+    need.map((n, i) => [n - h[i], list[i].k]).filter(v => v[0] > 2).sort((a, b) => b[0] - a[0]).forEach(v => short.push(v[1]));
+  }
+  const at = {};
+  let y = top;
+  list.forEach((v, i) => { at[v.k] = { v, y, h: h[i] }; y += h[i]; });
+  const end = y;
+  const inColumn = x => x >= B.x0 && x <= B.x1;
+  const find = yy => B.b.find(v => yy >= v.a && yy < v.b);
+  /* position d'un point du modèle d'origine après réorganisation */
+  const mapY = (yy, v = find(yy)) => {
+    if (!v) return yy;
+    const p = at[v.k], d = yy - v.a, len = v.b - v.a;
+    if (d <= v.t) return p.y + d;
+    if (len - d <= v.u) return p.y + p.h - (len - d);
+    return p.y + v.t + (d - v.t) * (p.h - v.t - v.u) / (len - v.t - v.u);
   };
-  const shift = o => {
-    const [x, yy, w, h] = o.box, d = dyAt(x + w / 2, yy + Math.min(h, 40) / 2);
-    return Object.assign({}, o, { box: [x, yy + d, w, h], dy: d });
-  };
-  return Object.assign({}, M, { heads: M.heads.map(shift), zones: M.zones.map(shift), moves, dyAt, moved: Object.values(moves).some(Boolean) });
+  const bandOf = o => inColumn(o.box[0] + o.box[2] / 2) ? find(o.box[1] + Math.min(o.box[3], 40) / 2) : null;
+  const dropped = o => gone(bandOf(o));
+  const heads = M.heads.filter(o => !dropped(o)).map(o => {
+    const v = bandOf(o);
+    if (!v) return o;
+    const [x, yy, w, hh] = o.box;
+    return Object.assign({}, o, { box: [x, yy + at[v.k].y - v.a, w, hh] });
+  });
+  /* sur le modèle 002, un nom sur deux lignes doit rester dans son bandeau blanc */
+  const fitName = o => id === "m002" && o.type === "name" && wrap(S.nom.toUpperCase(), 14, 1, 135).length > 1
+    ? Object.assign({}, o, { sz: 11, box: [o.box[0], 189, o.box[2], 30] }) : o;
+  const zones = M.zones.filter(o => !dropped(o)).map(fitName).map(o => {
+    const v = bandOf(o);
+    if (!v) return o;
+    const [x, yy, w, hh] = o.box, p = at[v.k], dy = p.y - v.a;
+    return Object.assign({}, o, { box: [x, yy + dy, w, v.fixed ? hh : p.h - (yy - v.a) - v.pad], dy, band: v.k, k });
+  });
+  return Object.assign({}, M, { heads, zones, at, end, short, mapY, gone: Object.values(at).filter(p => !p.h).map(p => p.v), inColumn, top, bottom, moved: list.some(v => Math.abs(at[v.k].y - v.a) > .5 || Math.abs(at[v.k].h - (v.b - v.a)) > .5) });
 }
 
 /* Fond recomposé quand les bandes sont déplacées */
@@ -62,7 +106,7 @@ function preloadBackgrounds(done) {
 function bgFor(id, M) {
   const src = window.CV_TPL[id].bg, im = BG_IMG[id];
   if (!M.moved || !im) return src;
-  const key = id + JSON.stringify(M.moves);
+  const key = id + JSON.stringify(Object.values(M.at).map(p => [p.v.k, Math.round(p.y), Math.round(p.h)]));
   if (BG_CACHE[key]) return BG_CACHE[key];
   const B = BANDS[id], [sw, sh] = NEW_MODELS[id].size, fx = im.width / sw, fy = im.height / sh;
   const c = document.createElement("canvas");
@@ -70,9 +114,15 @@ function bgFor(id, M) {
   const g = c.getContext("2d");
   g.drawImage(im, 0, 0);
   const x = Math.round(B.x0 * fx), w = Math.round(Math.min(B.x1, sw) * fx) - x;
-  B.b.forEach(([k, a, b]) => {
-    const h = Math.min(b, sh) - a;
-    g.drawImage(im, x, a * fy, w, h * fy, x, (a + M.moves[k]) * fy, w, h * fy);
+  g.fillStyle = "#fff";
+  g.fillRect(x, M.top * fy, w, (Math.min(M.bottom, sh) - M.top) * fy);
+  Object.values(M.at).forEach(({ v, y, h }) => {
+    if (!h) return;
+    const len = Math.min(v.b, sh) - v.a, tail = v.b > sh ? v.b - sh : 0;
+    const part = (from, size, to, out) => { if (size > 0 && out > 0) g.drawImage(im, x, from * fy, w, size * fy, x, to * fy, w, out * fy); };
+    part(v.a, v.t, y, v.t);
+    part(v.a + v.t, len - v.t - v.u, y + v.t, h - v.t - v.u - tail);
+    part(v.a + len - v.u, v.u, y + h - v.u - tail, v.u);
   });
   return (BG_CACHE[key] = c.toDataURL("image/png"));
 }
@@ -96,13 +146,30 @@ function cutSection(data, zone, cont, flow) {
   const key = CONT_KEY[zone] || zone;
   const store = v => { (cont[key] = cont[key] || []).unshift(v); return true; };
 
+  if (zone === "info" && rows(data.informatique).length > 1) {
+    const l = rows(data.informatique), moved = l.pop();
+    data.informatique = l.join("\n");
+    return store(moved);
+  }
   if (zone === "gauges") return cutSection(data, rows(data.competences).length ? "comp" : "lang", cont, true);
 
   if (zone === "exp" || zone === "form") {
     const list = data[zone].filter(o => Object.values(o).some(Boolean));
     if (!list.length) return false;
     const last = list[list.length - 1], field = zone === "exp" ? "missions" : "desc", lines = rows(last[field]);
-    if (list.length > 1) { data[zone] = list.slice(0, -1); return store(last); }
+    if (list.length > 1) {
+      const head = cont[key]?.[0];
+      if (lines.length > 2) {
+        const moved = lines.pop();
+        data[zone] = [...list.slice(0, -1), Object.assign({}, last, { [field]: lines.join("\n") })];
+        if (head && head.partOf) head[field] = moved + "\n" + head[field];
+        else store(Object.assign({}, last, { [field]: moved, partOf: true }));
+        return true;
+      }
+      data[zone] = list.slice(0, -1);
+      if (head && head.partOf) { delete head.partOf; head[field] = [...lines, ...rows(head[field])].join("\n"); return true; }
+      return store(last);
+    }
     if (lines.length > 1 || (lines.length === 1 && !flow)) {
       const moved = lines.pop();
       data[zone] = [Object.assign({}, last, { [field]: lines.join("\n") })];
@@ -157,6 +224,28 @@ function contSections(cont, data) {
   });
 }
 
+/* Une rubrique ajoutée dont le titre correspond à une case existante remplit cette case (pas de doublon) */
+const ALIASES = [
+  [/^(comp[ée]tences?( cl[ée]s)?|domaines? de comp[ée]tences?)$/i, "competences"],
+  [/^langues?( parl[ée]es)?$/i, "langues"],
+  [/^(loisirs?|hobbies|hobby|centres? d.int[ée]r[êe]ts?)$/i, "interets"]
+];
+const IT_TITLE = /^(comp[ée]tences? )?(en )?(informatiques?|bureautique|logiciels?|outils informatiques?|ma[îi]trise (de l.)?(outil )?informatique)$/i;
+const IT_ZONE = () => NEW_MODELS[S.tpl]?.zones.some(z => z.type === "info");
+
+function foldExtras(data) {
+  data.informatique = "";
+  const join = (a, b) => [...new Set([...rows(a), ...rows(b)])].join("\n");
+  data.extra = data.extra.filter(s => {
+    const t = (s.titre || "").trim();
+    /* case « Informatiques » du modèle si elle existe, sinon les compétences */
+    if (IT_TITLE.test(t)) { const f = IT_ZONE() ? "informatique" : "competences"; data[f] = join(data[f], s.contenu || ""); return false; }
+    const a = ALIASES.find(([re]) => re.test(t));
+    if (a) { data[a[1]] = join(data[a[1]], s.contenu || ""); return false; }
+    return true;
+  });
+}
+
 /* ---------- Plan de page ---------- */
 let PLAN = null;
 const SHORT_LINES = 6;
@@ -166,10 +255,12 @@ function makePlan() {
   const data = JSON.parse(JSON.stringify(real));
   data.hidden = {}; data.placed = [];
   const cont = {}, stuck = [];
-  const extras = typeof userSections === "function" ? userSections() : [];
   let r;
   S = data;
   try {
+    foldExtras(data);
+    if (data.tpl === "blue" && noProfile()) data.hidden.profil = true;
+    const extras = typeof userSections === "function" ? userSections() : [];
     r = fit();
     for (let n = 0; n < 600; n++) {
       const zone = r.over.find(z => !stuck.includes(z));
