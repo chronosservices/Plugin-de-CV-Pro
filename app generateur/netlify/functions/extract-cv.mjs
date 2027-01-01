@@ -15,7 +15,9 @@ Règles strictes :
 - Si une information est absente, laisse une chaîne vide "".
 - Corrige uniquement les coquilles évidentes et la mise en forme (majuscules, sauts de ligne propres).
 - Pour "competences", "langues", "interets" et "missions" : une entrée par ligne, sans puce ni tiret en début de ligne.
-- "extra" reçoit les informations qui ne vont dans aucun autre champ, regroupées par rubrique. Titres à privilégier : Qualités, Savoir-être, Permis de conduire, Informatique, Certifications, Stages, Projets, Références. Laisse [] s'il n'y en a pas. Ne répète jamais une information déjà placée ailleurs.
+- Logiciels, bureautique et informatique (Word, Excel, SAP…) : une ligne par outil ou groupe d'outils dans "competences". Ne crée jamais de rubrique "Informatique" dans "extra".
+- N'utilise jamais "extra" pour des compétences, des langues ou des loisirs : ils ont leur champ.
+- "extra" reçoit les informations qui ne vont dans aucun autre champ, regroupées par rubrique. Titres à privilégier : Qualités, Savoir-être, Permis de conduire, Certifications, Stages, Projets, Références. Laisse [] s'il n'y en a pas. Ne répète jamais une information déjà placée ailleurs.
 - Trie "exp" et "form" de la plus récente à la plus ancienne si des dates sont présentes.
 - Réponds UNIQUEMENT par un objet JSON valide respectant exactement cette structure :
 {
