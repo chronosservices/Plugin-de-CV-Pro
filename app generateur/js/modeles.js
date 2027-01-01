@@ -43,7 +43,7 @@ const NEW_MODELS = {
 };
 
 /* ---------- Contenu ---------- */
-const IT_RE = /(word|excel|powerpoint|office|informatique|logiciel|internet|outlook|photoshop|illustrator|canva|sage)/i;
+const IT_RE = /(word|excel|powerpoint|office|informatique|logiciel|internet|outlook|photoshop|illustrator|canva|sage|\bsap\b|sharepoint|\berp\b)/i;
 const filled = l => l.filter(o => Object.values(o).some(Boolean));
 function levelOf(t) {
   const p = t.match(/(\d{1,3})\s*%/); if (p) return Math.min(100, +p[1]) / 100;
@@ -79,7 +79,7 @@ function zoneRows(zn, hideIt) {
     }
     case "contactLine": return or([[S.tel, "Tel : "], [S.email, "Mail : "], [S.adresse, "Adresse : "], [S.pnpe, "N°PNPE : "]].filter(a => a[0].trim()).map(a => a[1] + a[0].trim()).join("  |  ").split("\n").filter(Boolean).map(t => txt(t)), "Tel | Mail | Adresse");
     case "comp": return or(list(rows(S.competences).filter(c => !hideIt || !IT_RE.test(c)).join("\n")), "……………………");
-    case "info": return or(list(rows(S.competences).filter(c => IT_RE.test(c)).join("\n")), "…………");
+    case "info": return or(list([...new Set([...rows(S.informatique || ""), ...rows(S.competences).filter(c => IT_RE.test(c))])].join("\n")), "…………");
     case "lang": return or(list(S.langues), "Français : …………");
     case "lang1": return or(list(rows(S.langues).join("   ·   ")), "Langue");
     case "hobby": return or(list(S.interets), "……………");
@@ -113,6 +113,19 @@ function gaugeLabel(t, col) {
   return { sz: 6.5, l: wrap(name, 6.5, 0, w).slice(0, 2) };
 }
 
+/* Hauteur du contenu d'une rubrique de la colonne principale, pour un corps réduit de k */
+function bandContent(id, v, k) {
+  const M = NEW_MODELS[id], B = BANDS[id];
+  const zn = M.zones.find(o => { const x = o.box[0] + o.box[2] / 2, y = o.box[1] + Math.min(o.box[3], 40) / 2; return x >= B.x0 && x <= B.x1 && y >= v.a && y < v.b; });
+  if (!zn) return v.b - v.a - v.off - v.pad;
+  if (zn.type === "gauges") return Math.min(3, Math.max(1, gaugeItems().length)) * 22.5;
+  if (zn.type === "expSlots") {
+    const ex = filled(S.exp);
+    return Math.max(20, ex.reduce((sum, o) => sum + Math.max(setLines([], expRows(o, true), [0, 0, zn.box[2]], zn.sz, zn, k), setLines([], o.dates ? [txt(o.dates)] : [], [0, 0, 94], zn.sz, zn, k)) + 7, 0));
+  }
+  return setLines([], zoneRows(zn, M.zones.some(a => a.type === "info")), zn.box, zn.sz, zn, k);
+}
+
 /* ---------- Aperçu et PDF ---------- */
 function setLines(out, rs, box, sz, zn, k) {
   const [bx, by, bw] = box; let y = by + 3.6;
@@ -131,16 +144,15 @@ function setLines(out, rs, box, sz, zn, k) {
   return y - by;
 }
 const KS = [1, .95, .9, .85, .8];
-function fitZone(zn, rs) {
+function fitZone(zn, rs, sizes = KS) {
   let out, used, k;
-  for (k of KS) { out = []; used = setLines(out, rs, zn.box, zn.sz, zn, k); if (used <= zn.box[3] + 2) break; }
+  for (k of sizes) { out = []; used = setLines(out, rs, zn.box, zn.sz, zn, k); if (used <= zn.box[3] + 2) break; }
   return { out, k, used, over: used > zn.box[3] + 2 };
 }
 function layoutNew(id) {
   const M = modelFor(id), P = [], [sw, sh] = M.size, hideIt = M.zones.some(a => a.type === "info");
   const ks = {}, slots = [], over = [], free = [];
-  const inMain = zn => { const x = zn.box[0] + zn.box[2] / 2; return x > BANDS[id].x0 && x < BANDS[id].x1; };
-  const room = (zn, used) => { if (["comp", "exp", "form", "expSlots"].includes(zn.type) && inMain(zn)) free.push({ x: zn.box[0], w: zn.box[2], y: zn.box[1] + used + 4, end: zn.box[1] + zn.box[3] - (id === "m005" && zn.type === "comp" ? 2 : 0), id: zn.id }); };
+  over.push(...M.short);
   M.heads.forEach(a => {
     const w = wid(a.text, a.sz, a.b), [x, y, bw] = a.box;
     P.push({ t: a.text, x: a.al === "c" ? x + (bw - w) / 2 : x + 7, y: y + 3.6 + a.sz * .92, sz: a.sz, b: a.b, c: a.c || BLK, w });
@@ -161,7 +173,7 @@ function layoutNew(id) {
     if (zn.type === "langBars") {
       const l = rows(S.langues).slice(0, 3);
       l.forEach((t, i) => {
-        const y = M.bars.y[i] + zn.dy;
+        const y = M.bars.y[i] + (zn.dy || 0);
         setLines(P, [txt(t)], [15, y - 20, 185, 16], 10, {}, 1);
         P.push({ r: [M.bars.x, y, M.bars.w, M.bars.h], c: "#ffffff" });
         P.push({ r: [M.bars.x, y, M.bars.w * levelOf(t), M.bars.h], c: M.bars.color });
@@ -171,7 +183,7 @@ function layoutNew(id) {
     }
     if (zn.type === "expSlots") {
       const ex = filled(S.exp); let k, out, used;
-      for (k of KS) {
+      for (k of [zn.k]) {
         out = []; slots.length = 0; let y = zn.box[1];
         ex.forEach(o => {
           const hh = setLines(out, expRows(o, true), [zn.box[0], y, zn.box[2]], zn.sz, zn, k);
@@ -180,14 +192,14 @@ function layoutNew(id) {
         });
         used = y - zn.box[1]; if (used <= zn.box[3]) break;
       }
-      ks[zn.id] = k; if (used > zn.box[3]) over.push("exp"); else room(zn, used);
+      ks[zn.id] = k;
       P.push(...out); if (ex.length) P.push({ r: [101, zn.box[1] + 4, .8, Math.min(used, zn.box[3]) - 10], c: "#ffd966" });
       return;
     }
-    const rs = zoneRows(zn, hideIt), f = fitZone(zn, rs);
+    const rs = zoneRows(zn, hideIt), f = fitZone(zn, rs, zn.band && zn.type !== "lang1" ? [zn.k] : KS);
     ks[zn.id] = f.k; P.push(...f.out);
-    if (f.over) over.push(zn.type === "lang1" ? "lang" : zn.type);
-    else room(zn, f.used);
+    /* colonne principale : le dépassement est décidé par la hauteur des bandes (M.short) */
+    if (f.over && (!zn.band || zn.type === "lang1")) over.push(zn.type === "lang1" ? "lang" : zn.type);
     if (M.sliders && zn.type === "hobby") rows(S.langues).slice(0, 3).forEach((t, i) => {
       const y = M.sliders.y[i], [x, w] = M.sliders.line;
       setLines(P, [txt(shortName(t))], [x - 7, y - 17, w + 14, 14], 9, { al: "c", c: WHITE }, 1);
@@ -195,7 +207,10 @@ function layoutNew(id) {
     });
   });
   if (M.sliders && rows(S.langues).length > 3) over.push("lang");
-  /* courtes rubriques dans la place libre sous une rubrique de la colonne principale */
+  /* courtes rubriques sous la dernière rubrique de la colonne principale */
+  const lastKey = Object.values(M.at).pop().v.k;
+  const host = M.zones.find(o => o.band === lastKey), col = M.zones.find(o => o.band === "exp");
+  free.push({ x: col.box[0] === 110 ? 14 : col.box[0], w: col.box[2], y: M.end + 2, end: Math.min(M.bottom, sh - 4), id: (host.type === "gauges" ? col : host).id });
   const boxes = [];
   (S.placed || []).forEach((s, n) => {
     const lines = f => s.items.reduce((a, i) => a + wrap(i.t, 11, 0, f.w - 25).length, 0);
@@ -235,7 +250,7 @@ async function makeNewPptx(id) {
     off.setAttribute("x", Math.round(box[0] * EMU)); off.setAttribute("y", Math.round(box[1] * EMU));
     ext.setAttribute("cx", Math.round(box[2] * EMU)); ext.setAttribute("cy", Math.round(box[3] * EMU));
   };
-  const clone = sp => { const c = sp.cloneNode(true); const p = c.getElementsByTagNameNS(PNS, "cNvPr")[0]; p.setAttribute("id", String(nextId++)); sp.parentNode.append(c); return c; };
+  const clone = (sp, parent = sp.parentNode) => { const c = sp.cloneNode(true); const p = c.getElementsByTagNameNS(PNS, "cNvPr")[0]; p.setAttribute("id", String(nextId++)); parent.append(c); return c; };
   let nextId = 5000;
   const color = (rPr, hex) => {
     [...rPr.children].filter(c => /Fill$/.test(c.localName)).forEach(c => c.remove());
@@ -273,26 +288,33 @@ async function makeNewPptx(id) {
     keep.filter(c => c.localName === "bodyPr").forEach(c => c.setAttribute("wrap", "square"));
     tx.replaceChildren(...keep, ...ps);
   };
+  /* modèle de texte des jauges : copié avant qu'une rubrique masquée ne soit retirée */
+  const tree = xml.getElementsByTagNameNS(PNS, "spTree")[0], gaugeRef = id === "m007" ? byId(9) : null;
   /* ordre choisi : chaque forme suit sa bande */
   if (M.moved) [...xml.getElementsByTagNameNS(PNS, "spTree")[0].children].forEach(c => {
     const off = all(c, "off")[0], ext = all(c, "ext").find(e => e.hasAttribute("cx"));
     if (!off || !ext) return;
     const v = (e, a) => +e.getAttribute(a) / EMU;
-    const d = M.dyAt(v(off, "x") + v(ext, "cx") / 2, v(off, "y") + Math.min(v(ext, "cy"), 40) / 2);
-    if (d) off.setAttribute("y", Math.round(+off.getAttribute("y") + d * EMU));
+    const x = v(off, "x") + v(ext, "cx") / 2, y0 = v(off, "y"), y1 = y0 + v(ext, "cy"), mid = (y0 + y1) / 2;
+    if (!M.inColumn(x) || mid < M.top || mid >= M.bottom) return;
+    /* rubrique masquée : son titre et sa zone disparaissent */
+    if (M.gone.some(v => mid >= v.a && mid < v.b)) { c.remove(); return; }
+    const a = M.mapY(y0), b = M.mapY(Math.min(y1, M.bottom - .01));
+    off.setAttribute("y", Math.round(a * EMU));
+    if (y1 > y0) ext.setAttribute("cy", Math.round(Math.max(0, b - a) * EMU));
   });
   /* courtes rubriques : blocs de texte copiés sur celui qui les accueille */
   const extraShapes = lay.boxes.map(b => ({ b, sp: byId(b.host) && clone(byId(b.host)) }));
   M.zones.forEach(zn => {
     const sp = byId(zn.id); if (!sp) return;
     if (zn.type === "gauges") {
-      const items = gaugeItems(), ref = byId(9);
+      const items = gaugeItems();
       [0, 1, 2, 3, 4, 5].forEach(i => {
         const bid = 38 + i * 2, col = i < 3 ? 0 : 1, y = 480 + zn.dy + (i % 3) * 22.5;
         const bar = byId(bid), track = byId(bid - 1);
         if (!items[i]) { bar?.remove(); track?.remove(); return; }
         if (bar) move(bar, [col ? 390 : 120, y, 155 * levelOf(items[i]), 9]);
-        const g = gaugeLabel(items[i], col), lb = clone(ref), two = g.l.length > 1;
+        const g = gaugeLabel(items[i], col), lb = clone(gaugeRef, tree), two = g.l.length > 1;
         move(lb, [col ? 304 : 22, two ? y - 6 : y - 2, col ? 86 : 98, two ? 22 : 15]);
         fill(lb, g.l.map(t => txt(t)), { sz: g.sz }, 1);
         all(lb, "bodyPr").forEach(e => { ["tIns", "bIns", "lIns", "rIns"].forEach(n => e.setAttribute(n, "0")); });
@@ -317,7 +339,7 @@ async function makeNewPptx(id) {
       M.bars.ids.forEach((bid, i) => {
         const bar = byId(bid); if (!bar) return;
         if (!l[i]) { bar.remove(); byId(bid - 1)?.remove(); return; }
-        move(bar, [M.bars.x, M.bars.y[i] + zn.dy, M.bars.w * levelOf(l[i]), M.bars.h]);
+        move(bar, [M.bars.x, M.bars.y[i] + (zn.dy || 0), M.bars.w * levelOf(l[i]), M.bars.h]);
       });
       return;
     }
